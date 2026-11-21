@@ -14,10 +14,9 @@ function deny(status: number, error: string, extra?: Record<string, string>) {
   return NextResponse.json({ ok: false, error }, { status, headers })
 }
 
-/** Same as deny() but also burns a strike, so repeated failures escalate into a ban. */
+/** deny() plus a reputation strike, so repeated failures escalate into a ban. */
 function penalize(ip: string, status: number, error: string, extra?: Record<string, string>) {
-  const ban = strike(ip, status === 403 ? 2 : 1)
-  const wait = ban || bannedFor(ip)
+  const wait = strike(ip, status === 403 ? 2 : 1) || bannedFor(ip)
   return deny(status, error, wait ? { ...extra, 'Retry-After': String(wait) } : extra)
 }
 
@@ -27,21 +26,40 @@ export async function proxy(request: NextRequest) {
   const isApi = pathname.startsWith('/api/')
   const isAction = request.headers.has('next-action')
   const isSafe = method === 'GET' || method === 'HEAD' || method === 'OPTIONS'
+  const ip = clientIp(request.headers)
 
-  if (isBlockedPath(pathname)) return deny(403, 'Böyle bir yol yok.')
-  if (!methodAllowed(method, pathname, isAction)) return deny(405, 'Metot desteklenmiyor.', { Allow: ALLOW })
+  // Banned IPs never touch the rest of the pipeline.
+  const ban = bannedFor(ip)
+  if (ban) return deny(429, 'Çok fazla hatalı istek. Ban süresi bekleniyor.', { 'Retry-After': String(ban) })
+
+  // Absurd header sets are a cheap DoS vector; real browsers stay far below these.
+  const headerCount = [...request.headers.keys()].length
+  if (headerCount > 90) return penalize(ip, 431, 'Başlık sayısı çok fazla.')
+  const ua = request.headers.get('user-agent') || ''
+  if (ua.length > 512) return penalize(ip, 431, 'User-Agent çok uzun.')
+  if (pathname.length > 512) return penalize(ip, 414, 'Yol çok uzun.')
+
+  if (isBlockedPath(pathname)) return penalize(ip, 403, 'Böyle bir yol yok.')
+  if (!methodAllowed(method, pathname, isAction)) return penalize(ip, 405, 'Metot desteklenmiyor.', { Allow: ALLOW })
+
+  // APIs must declare a shape we know how to parse before anything reads the body.
+  if (isApi && !isSafe && !isAction) {
+    const ct = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+    if (ct && !/^(application\/(json|x-www-form-urlencoded|octet-stream)|multipart\/form-data|text\/plain)$/.test(ct)) {
+      return penalize(ip, 415, 'Desteklenmeyen içerik tipi.')
+    }
+  }
 
   // Cross-site write protection. Runs before the gate so a cookieless deployment stays covered.
-  if (!isSafe && !sameOrigin(request)) return deny(403, 'İstek kaynağı doğrulanamadı.')
+  if (!isSafe && !sameOrigin(request)) return penalize(ip, 403, 'İstek kaynağı doğrulanamadı.')
 
   const cap = bodyLimit(pathname, isAction)
   if (cap) {
     const declared = Number(request.headers.get('content-length') || 0)
-    if (declared > cap) return deny(413, 'Gövde çok büyük.')
+    if (declared > cap) return penalize(ip, 413, 'Gövde çok büyük.')
   }
 
   if (method !== 'OPTIONS') {
-    const ip = clientIp(request.headers)
     const globalWait = rateLimit('global', ip, GLOBAL_MAX, GLOBAL_WINDOW)
     if (globalWait) return tooMany(globalWait)
 
@@ -54,13 +72,13 @@ export async function proxy(request: NextRequest) {
 
   // Scripted page crawlers are refused; real browsers always send Sec-Fetch-Site, bots never do.
   if (!isApi && !isAction && method === 'GET' && !request.headers.get('sec-fetch-site')) {
-    if (isBotClient(request.headers.get('user-agent') || '')) return deny(403, 'Tarayıcı doğrulanamadı.')
+    if (isBotClient(ua)) return penalize(ip, 403, 'Tarayıcı doğrulanamadı.')
   }
 
   if (gateEnabled() && !isOpenPath(pathname) && !(await verifyGateToken(request.cookies.get(GATE_COOKIE)?.value))) {
     const isNavigation = isSafe && !isApi
     if (!isNavigation) {
-      return deny(401, 'Bu alan özel. Önce erişim kapısından geçmelisin.')
+      return penalize(ip, 401, 'Bu alan özel. Önce erişim kapısından geçmelisin.')
     }
     const url = request.nextUrl.clone()
     url.pathname = GATE_PATH
