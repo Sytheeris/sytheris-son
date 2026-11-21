@@ -287,6 +287,28 @@ async function handle(req) {
       return new Response(up.body, { status: up.status, headers: out })
     }
 
+    if (url.pathname === '/limit') {
+      const want = globalThis.LIMIT_SECRET || ''
+      if (!want || (req.headers.get('authorization') || '') !== 'Bearer ' + want) {
+        return new Response('auth', { status: 401, headers: cors })
+      }
+      const k = url.searchParams.get('k') || ''
+      const max = Number(url.searchParams.get('max') || 0)
+      const w = Math.max(1000, Math.min(3_600_000, Number(url.searchParams.get('w') || 60000)))
+      if (!k || k.length > 160) return new Response('k', { status: 400, headers: cors })
+
+      const now = Date.now()
+      const prev = await globalThis.LIMITS.get(k, 'json')
+      let n = 1
+      let reset = now + w
+      if (prev && prev.reset > now) {
+        n = Number(prev.n || 0) + 1
+        reset = prev.reset
+      }
+      await globalThis.LIMITS.put(k, JSON.stringify({ n, reset }), { expirationTtl: Math.ceil(w / 1000) + 10 })
+      return Response.json({ n, reset, over: n > max }, { headers: cors })
+    }
+
     if (url.pathname === '/vendor-peek') {
       const page = await fetch(ORIGIN + '/', { headers: { 'User-Agent': UA } })
       const html = await page.text()
