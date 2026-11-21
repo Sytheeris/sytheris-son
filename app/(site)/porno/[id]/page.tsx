@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, ExternalLink, Clock } from 'lucide-react'
-import { pageUrl, type Src } from '@/lib/porn'
+import { pageUrl } from '@/lib/porn'
+import { PornPlayer } from '@/components/porn/porn-player'
 
 export const metadata: Metadata = { title: 'Izle', robots: { index: false, follow: false } }
 
@@ -19,17 +20,15 @@ export default async function PornoWatchPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ t?: string; p?: string; src?: string; th?: string; d?: string }>
+  searchParams: Promise<{ t?: string; p?: string; th?: string; d?: string }>
 }) {
   const { id } = await params
-  const { t, p, src, th, d } = await searchParams
+  const { t, p, th, d } = await searchParams
   const title = (t || '').trim() || 'Video'
   const path = (p || '').trim()
-  const source = ((src || 'ph') as Src)
   const poster = th ? '/api/porn/thumb?u=' + Buffer.from(th, 'utf8').toString('base64url') : null
   const dur = Number(d) || 0
-
-  const { PornPlayer } = await import('@/components/porn/porn-player')
+  const href = pageUrl('xv', path)
 
   return (
     <div className="ht-theme dark min-h-screen bg-background pb-24 text-foreground">
@@ -47,7 +46,7 @@ export default async function PornoWatchPage({
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-primary px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-foreground">
-              {source === 'ph' ? 'pornhub' : 'xvideos'}
+              xvideos
             </span>
             {dur ? (
               <span className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 font-mono text-[10px] tabular-nums text-muted-foreground">
@@ -62,20 +61,20 @@ export default async function PornoWatchPage({
       </section>
 
       <div className="mx-auto max-w-[1200px] px-4 pt-8 sm:px-6 lg:px-10">
-        <PornPlayer id={id} path={path} src={source} title={title} poster={poster} />
+        <PornPlayer id={id} path={path} title={title} poster={poster} pageHref={href} />
 
         <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-6">
           <a
-            href={pageUrl(source, path)}
+            href={href}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs text-muted-foreground transition hover:border-primary hover:text-foreground"
           >
-            {source === 'ph' ? 'pornhub.com' : 'xvideos.com'}
+            xvideos.com
             <ExternalLink className="size-3.5" aria-hidden="true" />
           </a>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Yayin kendi oynaticimizda acilir. Cozulemezse gomulu oynaticiya gecebilirsin; gomulu oynaticida oynatma/durdurma seni kaynak siteye atabilir.
+            Yayin kendi oynaticimizda, reklamsiz acilir. Kalite secenekleri oynaticinin altinda.
           </p>
         </div>
       </div>
