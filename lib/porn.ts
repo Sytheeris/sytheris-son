@@ -50,8 +50,7 @@ function parsePh(html: string): PornItem[] {
     const label = (chunk.match(/title="([^"]+)"/i) || [])[1] || ''
     out.push({ id: 'ph-' + key, src: 'ph', title: decode(label) || key, thumb: abs(img), duration: secs(dur), path: '/view_video.php?viewkey=' + key })
   }
-  const rank = (l: string) => (l === 'hls' ? 9999 : parseInt(l, 10) || 0)
-  return out.sort((a, b) => rank(b.label) - rank(a.label)).slice(0, 8)
+  return out
 }
 
 function parseXv(html: string): PornItem[] {
@@ -64,8 +63,7 @@ function parseXv(html: string): PornItem[] {
     const label = (chunk.match(/title="([^"]+)"/i) || [])[1] || path.split('/').pop() || ''
     out.push({ id: 'xv-' + path.split('/')[1].replace(/^video\./, ''), src: 'xv', title: decode(label), thumb: abs(img), duration: secs(dur), path })
   }
-  const rank = (l: string) => (l === 'hls' ? 9999 : parseInt(l, 10) || 0)
-  return out.sort((a, b) => rank(b.label) - rank(a.label)).slice(0, 8)
+  return out
 }
 
 const PARSERS: Record<Src, (html: string) => PornItem[]> = { ph: parsePh, xv: parseXv }
