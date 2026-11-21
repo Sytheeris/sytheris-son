@@ -129,7 +129,10 @@ async function resolve(raw: string): Promise<Resolved | null> {
   try {
     const addrs = await lookup(host, { all: true, verbatim: true })
     if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) return null
-    return { url, addresses: addrs.map((a) => a.address) }
+    // Vercel lambdalarinda IPv6 cikisi yok; IPv4 pinlenmezse baglanti aninda duser.
+    const v4 = addrs.filter((a) => isIP(a.address) === 4)
+    const ordered = v4.length ? [...v4, ...addrs.filter((a) => isIP(a.address) !== 4)] : addrs
+    return { url, addresses: ordered.map((a) => a.address) }
   } catch {
     return null
   }
@@ -179,7 +182,14 @@ export async function safeFetch(
     const options = agent
       ? ({ ...init, redirect: 'manual', dispatcher: agent } as RequestInit)
       : { ...init, redirect: 'manual' as RequestRedirect }
-    const res = await fetch(resolved.url, options)
+    let res: Response
+    try {
+      res = await fetch(resolved.url, options)
+    } catch (err) {
+      // Pinli ajan bazi CDN'lerde TLS'te patliyor; duz fetch ile bir kez daha dene.
+      if (!agent) throw err
+      res = await fetch(resolved.url, { ...init, redirect: 'manual' as RequestRedirect })
+    }
     const location = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null
     if (!location) return res
     current = new URL(location, resolved.url).toString()
