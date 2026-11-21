@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { GATE_COOKIE, GATE_PATH, gateEnabled, isOpenPath, verifyGateToken } from '@/lib/gate'
+import { GATE_PATH, gateCookieName, gateEnabled, isOpenPath, verifyGateToken } from '@/lib/gate'
 import { clientIp, rateLimit, tooMany } from '@/lib/rate-limit'
 import { bannedFor, forgive, strike } from '@/lib/attack'
 import { bodyLimit, harden, isBlockedPath, isBotClient, limitRule, methodAllowed, sameOrigin } from '@/lib/security'
@@ -75,7 +75,7 @@ export async function proxy(request: NextRequest) {
     if (isBotClient(ua)) return penalize(ip, 403, 'Tarayıcı doğrulanamadı.')
   }
 
-  if (gateEnabled() && !isOpenPath(pathname) && !(await verifyGateToken(request.cookies.get(GATE_COOKIE)?.value))) {
+  if (gateEnabled() && !isOpenPath(pathname) && !(await verifyGateToken(request.cookies.get(gateCookieName())?.value))) {
     const isNavigation = isSafe && !isApi
     if (!isNavigation) {
       return penalize(ip, 401, 'Bu alan özel. Önce erişim kapısından geçmelisin.')

@@ -15,6 +15,54 @@ export function GateForm({ next }: { next: string }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const ids = { key: useId(), remember: useId(), status: useId() }
   const locked = Boolean(state.retryIn)
+  const [pow, setPow] = useState<Pow | null>(null)
+  const [solving, setSolving] = useState(false)
+
+  // Challenge is fetched and solved while the user is still typing, so submit is instant.
+  useEffect(() => {
+    let live = true
+    setPow(null)
+    setSolving(true)
+    ;(async () => {
+      try {
+        const r = await fetch('/api/gate/challenge', { cache: 'no-store' })
+        const c = (await r.json()) as { nonce: string; exp: number; sig: string; difficulty: number }
+        const sol = await solve(c.nonce, c.difficulty)
+        if (live) setPow({ nonce: c.nonce, exp: c.exp, sig: c.sig, sol })
+      } catch {
+        /* submit stays disabled; the next attempt retries */
+      } finally {
+        if (live) setSolving(false)
+      }
+    })()
+    return () => {
+      live = false
+    }
+  }, [state])
+  const [pow, setPow] = useState<Pow | null>(null)
+  const [solving, setSolving] = useState(false)
+
+  // Challenge is fetched and solved while the user is still typing, so submit is instant.
+  useEffect(() => {
+    let live = true
+    setPow(null)
+    setSolving(true)
+    ;(async () => {
+      try {
+        const r = await fetch('/api/gate/challenge', { cache: 'no-store' })
+        const c = (await r.json()) as { nonce: string; exp: number; sig: string; difficulty: number }
+        const sol = await solve(c.nonce, c.difficulty)
+        if (live) setPow({ nonce: c.nonce, exp: c.exp, sig: c.sig, sol })
+      } catch {
+        /* submit stays disabled; the next attempt retries */
+      } finally {
+        if (live) setSolving(false)
+      }
+    })()
+    return () => {
+      live = false
+    }
+  }, [state])
 
   useEffect(() => {
     if (!state.next) return
@@ -55,6 +103,22 @@ export function GateForm({ next }: { next: string }) {
 
         <form action={action} className="gate-rise mt-10 flex w-full max-w-sm flex-col gap-5" style={d(480)} aria-describedby={ids.status}>
           <input type="hidden" name="next" value={next} />
+          {pow ? (
+            <>
+              <input type="hidden" name="nonce" value={pow.nonce} />
+              <input type="hidden" name="exp" value={pow.exp} />
+              <input type="hidden" name="sig" value={pow.sig} />
+              <input type="hidden" name="sol" value={pow.sol} />
+            </>
+          ) : null}
+          {pow ? (
+            <>
+              <input type="hidden" name="nonce" value={pow.nonce} />
+              <input type="hidden" name="exp" value={pow.exp} />
+              <input type="hidden" name="sig" value={pow.sig} />
+              <input type="hidden" name="sol" value={pow.sol} />
+            </>
+          ) : null}
           <label htmlFor={ids.key} className="sr-only">
             Erişim anahtarı
           </label>
@@ -68,7 +132,7 @@ export function GateForm({ next }: { next: string }) {
               autoFocus
               required
               spellCheck={false}
-              disabled={pending || locked || opening}
+              disabled={pending || locked || opening || !pow}
               placeholder="Erişim anahtarı"
               aria-invalid={Boolean(state.error)}
               className="h-14 min-w-0 flex-1 bg-transparent text-center font-mono text-lg tracking-[0.3em] text-[var(--mist-ink)] outline-none placeholder:font-serif placeholder:text-xl placeholder:italic placeholder:tracking-normal placeholder:text-[var(--mist-soft)] disabled:opacity-60"
@@ -91,7 +155,7 @@ export function GateForm({ next }: { next: string }) {
             </label>
             <button
               type="submit"
-              disabled={pending || locked || opening}
+              disabled={pending || locked || opening || !pow}
               className="group flex h-12 items-center gap-2.5 rounded-full bg-[var(--mist-ink)] px-6 text-sm font-semibold text-[var(--mist-bg)] shadow-[0_14px_30px_-14px_oklch(0.2_0.02_230/0.7)] transition-transform hover:scale-[1.03] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60"
             >
               {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}

@@ -5,10 +5,13 @@
  */
 
 export const GATE_COOKIE = 'sy_gate'
+
+/** __Host- forbids Domain and forces Path=/ + Secure, so a subdomain can never shadow the pass. */
+export const gateCookieName = () => (process.env.NODE_ENV === 'production' ? '__Host-' + GATE_COOKIE : GATE_COOKIE)
 export const GATE_PATH = '/kapi'
 
 /** Paths that must stay reachable without a pass: the gate itself, the hidden download page and PWA files. */
-const OPEN_PREFIXES = ['/kapi', '/indir', '/api/indir', '/api/h', '/api/porn', '/api/proxy', '/api/manga', '/robots.txt', '/manifest.json', '/sw.js', '/icon', '/apple-icon', '/favicon', '/placeholder']
+const OPEN_PREFIXES = ['/kapi', '/indir', '/api/indir', '/api/gate', '/api/csp-report', '/api/h', '/api/porn', '/api/proxy', '/api/manga', '/robots.txt', '/manifest.json', '/sw.js', '/icon', '/apple-icon', '/favicon', '/placeholder']
 
 export function isOpenPath(pathname: string) {
   return OPEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`) || pathname.startsWith(`${p}.`) || pathname.startsWith(`${p}-`))

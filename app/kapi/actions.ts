@@ -1,7 +1,9 @@
 'use server'
 
 import { cookies, headers } from 'next/headers'
-import { GATE_COOKIE, gateEnabled, issueGateToken, keyMatches, safeNext } from '@/lib/gate'
+import { gateCookieName, gateEnabled, issueGateToken, keyMatches, safeNext } from '@/lib/gate'
+import { strike } from '@/lib/attack'
+import { verifyChallenge } from '@/lib/pow'
 import { logEvent } from '@/lib/site'
 
 const WINDOW_MS = 15 * 60_000
@@ -15,7 +17,7 @@ export async function unlockGate(_prev: GateState, formData: FormData): Promise<
   if (!gateEnabled()) return { next }
 
   const h = await headers()
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'local'
+  const ip = h.get('x-real-ip') || h.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
   const now = Date.now()
   const record = attempts.get(ip)
   const active = record && now - record.at < WINDOW_MS ? record : null
@@ -24,10 +26,22 @@ export async function unlockGate(_prev: GateState, formData: FormData): Promise<
     return { error: 'Çok fazla hatalı deneme. Kapı bir süreliğine kilitlendi.', retryIn: Math.ceil((WINDOW_MS - (now - active.at)) / 60_000) }
   }
 
+  // The browser must prove it burned work before the key is compared at all.
+  const powOk = await verifyChallenge(
+    String(formData.get('nonce') ?? ''),
+    String(formData.get('exp') ?? ''),
+    String(formData.get('sig') ?? ''),
+    String(formData.get('sol') ?? ''),
+  )
+  if (!powOk) {
+    return { error: 'Doğrulama süresi doldu. Tekrar dene.' }
+  }
+
   const key = String(formData.get('key') ?? '').trim()
   if (!(await keyMatches(key))) {
     const n = (active?.n ?? 0) + 1
     attempts.set(ip, { n, at: active?.at ?? now })
+    strike(ip, 1)
     // Progressive delay makes scripted guessing slow even before the lockout kicks in.
     await new Promise((r) => setTimeout(r, Math.min(400 * 2 ** (n - 1), 4000)))
     await logEvent({ level: 'warn', source: 'server', message: `Erişim kapısında hatalı anahtar (${ip}, deneme ${n})`, path: '/kapi' }).catch(() => {})
@@ -40,7 +54,7 @@ export async function unlockGate(_prev: GateState, formData: FormData): Promise<
   const ttl = remember ? 30 * 86400_000 : 12 * 3600_000
   const isProd = process.env.NODE_ENV === 'production'
   const store = await cookies()
-  store.set(GATE_COOKIE, await issueGateToken(ttl), {
+  store.set(gateCookieName(), await issueGateToken(ttl), {
     httpOnly: true,
     secure: true,
     // The v0 preview renders inside a cross-site iframe, so development needs a partitioned SameSite=None cookie.
@@ -49,5 +63,6 @@ export async function unlockGate(_prev: GateState, formData: FormData): Promise<
     path: '/',
     maxAge: Math.floor(ttl / 1000),
   })
+  await logEvent({ level: 'info', source: 'server', message: `Erişim kapısı açıldı (${ip})`, path: '/kapi' }).catch(() => {})
   return { next }
 }
