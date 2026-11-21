@@ -146,38 +146,47 @@ function harvest(text: string, push: (label: string, url: string) => void, endpo
 
 export async function resolveSources(src: Src, path: string): Promise<PornSourceLink[]> {
   if (src !== 'ph' && src !== 'xv') return []
-  const url = pageUrl(src, path)
-  const res = await fetch(url, { headers: headers(src), cache: 'no-store', signal: AbortSignal.timeout(20_000) })
-  if (!res.ok) throw new Error('sayfa ' + res.status)
-  const body = await res.text()
-
   const out: PornSourceLink[] = []
+  const endpoints: string[] = []
   const push = (label: string, raw: string) => {
     const u = abs(raw.replace(/\\\//g, '/'))
-    if (!u.startsWith('http') || !isStream(u) && !/\.m3u8/i.test(u)) return
+    if (!u.startsWith('http')) return
+    if (!isStream(u) && !/\.m3u8/i.test(u)) return
     if (!out.some((o) => o.url === u)) out.push({ label, url: u })
   }
 
   if (src === 'ph') {
-    const endpoints: string[] = []
-    harvest(body, push, endpoints)
-
-    // get_media replies with the signed per-quality list; the page only carries the endpoint.
+    const key = (path.match(/viewkey=([a-z0-9]+)/i) || [])[1] || ''
+    // The embed shell is lighter than the watch page and still carries flashvars on IPs where the
+    // watch page is served as a JS-only stub. Try it first, then the watch page.
+    const candidates = [key ? 'https://www.pornhub.com/embed/' + key : '', pageUrl('ph', path)].filter(Boolean)
+    for (const candidate of candidates) {
+      try {
+        const r = await fetch(candidate, { headers: headers('ph'), cache: 'no-store', signal: AbortSignal.timeout(20_000) })
+        if (!r.ok) continue
+        harvest(await r.text(), push, endpoints)
+      } catch {
+        /* siradaki adaya gec */
+      }
+      if (out.length || endpoints.length) break
+    }
     for (const endpoint of endpoints.slice(0, 3)) {
       try {
         const r = await fetch(endpoint, {
-          headers: { ...headers('ph'), Accept: 'application/json, text/plain, */*', Origin: 'https://www.pornhub.com' },
+          headers: { ...headers('ph'), Accept: 'application/json, text/plain, */*', Origin: 'https://www.pornhub.com', Referer: 'https://www.pornhub.com/' },
           cache: 'no-store',
           signal: AbortSignal.timeout(15_000),
         })
         if (!r.ok) continue
         harvest(await r.text(), push, [])
       } catch {
-        /* bu uç açılmadı, sonraki */
+        /* bu uc acilmadi */
       }
     }
-    if (!out.length) for (const m of body.matchAll(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/g)) if (isStream(m[0])) push('mp4', m[0])
   } else {
+    const res = await fetch(pageUrl('xv', path), { headers: headers('xv'), cache: 'no-store', signal: AbortSignal.timeout(20_000) })
+    if (!res.ok) throw new Error('sayfa ' + res.status)
+    const body = await res.text()
     const pick = (fn: string) => (body.match(new RegExp(fn + "\\('([^']+)'\\)")) || [])[1] || ''
     const hls = pick('setVideoHLS')
     const high = pick('setVideoUrlHigh')
@@ -186,7 +195,6 @@ export async function resolveSources(src: Src, path: string): Promise<PornSource
     if (high) push('yuksek', high)
     if (low) push('dusuk', low)
   }
-
   const rank = (l: string) => (l === 'hls' ? 9999 : parseInt(l, 10) || 0)
   return out.sort((a, b) => rank(b.label) - rank(a.label)).slice(0, 6)
 }
