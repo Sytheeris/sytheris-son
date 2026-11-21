@@ -49,6 +49,14 @@ export async function adminLogin(_: unknown, formData: FormData) {
     await logEvent({ level: 'warn', source: 'server', message: `Hatalı admin girişi denemesi (${ip})`, path: '/sy-core' })
     return { error: 'Şifre hatalı.' }
   }
+  if (totpEnabled()) {
+    const code = String(formData.get('code') ?? '')
+    if (!(await verifyTotp(code))) {
+      attempts.set(ip, { n: 1, at: now })
+      await logEvent({ level: 'warn', source: 'server', message: `Hatalı 2FA kodu (${ip})`, path: '/sy-core' })
+      return { error: 'Doğrulama kodu hatalı ya da süresi doldu.' }
+    }
+  }
   attempts.delete(ip)
   const store = await cookies()
   store.set(ADMIN_COOKIE, sign({ admin: true, exp: Date.now() + 12 * 3600_000 }), cookieOptions(12 * 3600))

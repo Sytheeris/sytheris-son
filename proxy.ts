@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { GATE_PATH, gateCookieName, gateEnabled, isOpenPath, verifyGateToken } from '@/lib/gate'
 import { clientIp, rateLimit, tooMany } from '@/lib/rate-limit'
 import { bannedFor, forgive, strike } from '@/lib/attack'
+import { edgeLimit } from '@/lib/limit-edge'
 import { bodyLimit, harden, isBlockedPath, isBotClient, limitRule, methodAllowed, sameOrigin } from '@/lib/security'
 
 /** Whole-site ceiling per IP per minute. Static assets never reach the proxy, so this only counts real work. */
@@ -12,6 +13,13 @@ const ALLOW = 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS'
 function deny(status: number, error: string, extra?: Record<string, string>) {
   const headers = harden(new Headers({ 'Cache-Control': 'no-store', ...extra }))
   return NextResponse.json({ ok: false, error }, { status, headers })
+}
+
+/** Distributed first (every lambda shares one counter); memory only when no Supabase credentials exist. */
+async function limit(name: string, ip: string, max: number, windowMs: number) {
+  const edge = await edgeLimit(name, ip, max, windowMs)
+  if (edge >= 0) return edge
+  return rateLimit(name, ip, max, windowMs)
 }
 
 /** deny() plus a reputation strike, so repeated failures escalate into a ban. */
@@ -60,12 +68,12 @@ export async function proxy(request: NextRequest) {
   }
 
   if (method !== 'OPTIONS') {
-    const globalWait = rateLimit('global', ip, GLOBAL_MAX, GLOBAL_WINDOW)
+    const globalWait = await limit('global', ip, GLOBAL_MAX, GLOBAL_WINDOW)
     if (globalWait) return tooMany(globalWait)
 
     const rule = limitRule(pathname)
     if (rule) {
-      const wait = rateLimit(rule.name, ip, rule.max, rule.window)
+      const wait = await limit(rule.name, ip, rule.max, rule.window)
       if (wait) return tooMany(wait, 'Bu bölüm için istek sınırı aşıldı.')
     }
   }

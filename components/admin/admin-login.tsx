@@ -41,6 +41,18 @@ export function AdminLogin({ configured }: { configured: boolean }) {
           <span className="text-foreground/60">Şifre</span>
           <input suppressHydrationWarning name="password" type="password" required autoComplete="current-password" autoFocus className="h-13 rounded-2xl border border-foreground/10 bg-foreground/5 px-4 outline-none transition focus:border-primary" />
         </label>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="text-foreground/60">Doğrulama kodu (2FA)</span>
+          <input
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            placeholder="6 haneli kod"
+            className="h-13 rounded-2xl border border-foreground/10 bg-foreground/5 px-4 font-mono tracking-[0.4em] outline-none transition focus:border-primary"
+          />
+          <span className="text-[11px] text-foreground/40">ADMIN_TOTP_SECRET tanımlıysa zorunlu.</span>
+        </label>
         {state?.error && (
           <p role="alert" className="text-sm text-destructive">
             {state.error}

@@ -10,6 +10,9 @@ const buckets = (g.__syRate ??= new Map())
 
 /** Client IP as reported by the platform edge. `x-real-ip` is set by Vercel and can't be spoofed by the client. */
 export function clientIp(headers: Headers) {
+  // Behind Cloudflare this is the only address the client cannot forge; Vercel's x-real-ip is then the CF edge.
+  const cf = headers.get('cf-connecting-ip')
+  if (cf && process.env.TRUST_CF === '1') return cf.trim() || 'local'
   return headers.get('x-real-ip')?.trim() || headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
 }
 
