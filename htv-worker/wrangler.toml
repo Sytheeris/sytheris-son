@@ -2,5 +2,10 @@ name = "htv-relay"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
-[[kv_namespaces]]`nbinding = "LIMITS"`nid = "BURAYA_KV_ID"`n`n[vars]
-RELAY_SECRET = "degistir-bunu-uzun-bir-string"`nLIMIT_SECRET = "degistir-bunu-uzun-bir-string"
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "BURAYA_KV_ID"
+
+[vars]
+RELAY_SECRET = "degistir-bunu-uzun-bir-string"
+LIMIT_SECRET = "degistir-bunu-uzun-bir-string"
