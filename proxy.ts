@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { GATE_COOKIE, GATE_PATH, gateEnabled, isOpenPath, verifyGateToken } from '@/lib/gate'
 import { clientIp, rateLimit, tooMany } from '@/lib/rate-limit'
+import { bannedFor, forgive, strike } from '@/lib/attack'
 import { bodyLimit, harden, isBlockedPath, isBotClient, limitRule, methodAllowed, sameOrigin } from '@/lib/security'
 
 /** Whole-site ceiling per IP per minute. Static assets never reach the proxy, so this only counts real work. */
@@ -11,6 +12,13 @@ const ALLOW = 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS'
 function deny(status: number, error: string, extra?: Record<string, string>) {
   const headers = harden(new Headers({ 'Cache-Control': 'no-store', ...extra }))
   return NextResponse.json({ ok: false, error }, { status, headers })
+}
+
+/** Same as deny() but also burns a strike, so repeated failures escalate into a ban. */
+function penalize(ip: string, status: number, error: string, extra?: Record<string, string>) {
+  const ban = strike(ip, status === 403 ? 2 : 1)
+  const wait = ban || bannedFor(ip)
+  return deny(status, error, wait ? { ...extra, 'Retry-After': String(wait) } : extra)
 }
 
 export async function proxy(request: NextRequest) {
@@ -64,8 +72,10 @@ export async function proxy(request: NextRequest) {
     return redirect
   }
 
+  forgive(ip)
   const headers = new Headers(request.headers)
   headers.set('x-pathname', pathname)
+  headers.set('x-request-id', crypto.randomUUID())
   const response = NextResponse.next({ request: { headers } })
   harden(response.headers)
   return response

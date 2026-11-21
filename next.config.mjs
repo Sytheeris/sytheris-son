@@ -64,6 +64,7 @@ const nextConfig = {
           { key: 'X-DNS-Prefetch-Control', value: 'on' },
           { key: 'Origin-Agent-Cluster', value: '?1' },
           { key: 'X-Download-Options', value: 'noopen' },
+          { key: 'Reporting-Endpoints', value: 'csp="/api/csp-report"' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
           {
             // Enforced on deployments; dev keeps report-only because Next's dev runtime relies on eval.
@@ -82,7 +83,7 @@ const nextConfig = {
               "base-uri 'self'",
               "form-action 'self'",
               "frame-ancestors 'self'",
-              "manifest-src 'self'; upgrade-insecure-requests",
+              "manifest-src 'self'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp",
             ].join('; '),
           },
         ],
@@ -92,7 +93,7 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
       },
       {
-        source: '/(kapi|indir|sy-core)/:path*',
+        source: '/(kapi|indir|sy-core|api/csp-report)/:path*',
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       },
     ]

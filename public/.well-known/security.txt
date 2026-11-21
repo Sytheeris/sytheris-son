@@ -1,0 +1,4 @@
+Contact: mailto:support@venice.ai
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: tr, en
+Canonical: https://sytheris-son.vercel.app/.well-known/security.txt

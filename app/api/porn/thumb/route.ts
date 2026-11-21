@@ -1,3 +1,5 @@
+import { safeFetch } from '@/lib/safe-url'
+
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
 export const runtime = 'nodejs'
@@ -22,17 +24,20 @@ export async function GET(req: Request) {
   }
 
   const rule = HOSTS.find((h) => h.test.test(target.hostname))
-  if (!rule) return new Response('host', { status: 400 })
+  if (!rule || target.protocol !== 'https:') return new Response('host', { status: 400 })
 
-  const res = await fetch(target.toString(), {
+  const res = await safeFetch(target.toString(), {
     headers: { 'User-Agent': UA, Accept: 'image/*', Referer: rule.referer },
     cache: 'force-cache',
-  })
-  if (!res.ok) return new Response('kaynak ' + res.status, { status: 502 })
+  }).catch(() => null)
+  if (!res || !res.ok) return new Response('kaynak', { status: 502 })
+
+  const type = res.headers.get('content-type') || ''
+  if (!type.startsWith('image/')) return new Response('tip', { status: 502 })
 
   return new Response(await res.arrayBuffer(), {
     headers: {
-      'Content-Type': res.headers.get('content-type') || 'image/jpeg',
+      'Content-Type': type,
       'Cache-Control': 'public, max-age=604800, stale-while-revalidate=86400, immutable',
     },
   })
