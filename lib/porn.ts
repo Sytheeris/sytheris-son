@@ -34,6 +34,8 @@ const secs = (t: string) => {
   return total
 }
 
+const isStream = (u: string) => /\.mp4(\?|#|$)/i.test(u) && /(phncdn|pornhub|xvideos|cdn77)/i.test(u)
+
 const abs = (u: string) => (u.startsWith('//') ? 'https:' + u : u)
 
 const clean = (q: string) => decode(q).replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 90)
@@ -48,7 +50,8 @@ function parsePh(html: string): PornItem[] {
     const label = (chunk.match(/title="([^"]+)"/i) || [])[1] || ''
     out.push({ id: 'ph-' + key, src: 'ph', title: decode(label) || key, thumb: abs(img), duration: secs(dur), path: '/view_video.php?viewkey=' + key })
   }
-  return out
+  const rank = (l: string) => (l === 'hls' ? 9999 : parseInt(l, 10) || 0)
+  return out.sort((a, b) => rank(b.label) - rank(a.label)).slice(0, 8)
 }
 
 function parseXv(html: string): PornItem[] {
@@ -61,7 +64,8 @@ function parseXv(html: string): PornItem[] {
     const label = (chunk.match(/title="([^"]+)"/i) || [])[1] || path.split('/').pop() || ''
     out.push({ id: 'xv-' + path.split('/')[1].replace(/^video\./, ''), src: 'xv', title: decode(label), thumb: abs(img), duration: secs(dur), path })
   }
-  return out
+  const rank = (l: string) => (l === 'hls' ? 9999 : parseInt(l, 10) || 0)
+  return out.sort((a, b) => rank(b.label) - rank(a.label)).slice(0, 8)
 }
 
 const PARSERS: Record<Src, (html: string) => PornItem[]> = { ph: parsePh, xv: parseXv }
@@ -130,7 +134,7 @@ export async function resolveSources(src: Src, path: string): Promise<PornSource
         else if (height) push(height + 'p', m[1])
         else push('mp4', m[1])
       }
-      for (const m of text.matchAll(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/g)) push('mp4', m[0])
+      for (const m of text.matchAll(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/g)) if (isStream(m[0])) push('mp4', m[0])
     } catch {
       /* get_media acilmadi */
     }
@@ -150,7 +154,7 @@ export async function resolveSources(src: Src, path: string): Promise<PornSource
     }
     for (const endpoint of pending.slice(0, 2)) await followPh(endpoint)
     if (!out.length) {
-      for (const m of body.matchAll(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/g)) push('mp4', m[0])
+      for (const m of body.matchAll(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/g)) if (isStream(m[0])) push('mp4', m[0])
     }
   } else if (src === 'xv') {
     const pick = (fn: string) => (body.match(new RegExp(fn + "\\('([^']+)'\\)")) || [])[1] || ''
@@ -162,7 +166,7 @@ export async function resolveSources(src: Src, path: string): Promise<PornSource
     if (low) push('dusuk', low)
   } else {
     for (const m of body.matchAll(/<source[^>]+src="([^"]+\.mp4[^"]*)"/gi)) push('mp4', m[1])
-    for (const m of body.matchAll(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/g)) push('mp4', m[0])
+    for (const m of body.matchAll(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/g)) if (isStream(m[0])) push('mp4', m[0])
 
     if (!out.length) {
       const frame = (body.match(/<iframe[^>]+src="([^"]+)"/i) || [])[1] || ''
@@ -172,7 +176,7 @@ export async function resolveSources(src: Src, path: string): Promise<PornSource
           const sub = await fetch(inner, { headers: headers(src), cache: 'no-store' })
           if (sub.ok) {
             const text = await sub.text()
-            for (const m of text.matchAll(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/g)) push('mp4', m[0])
+            for (const m of text.matchAll(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/g)) if (isStream(m[0])) push('mp4', m[0])
           }
         } catch {
           /* iframe acilmadi */
@@ -181,5 +185,6 @@ export async function resolveSources(src: Src, path: string): Promise<PornSource
     }
   }
 
-  return out
+  const rank = (l: string) => (l === 'hls' ? 9999 : parseInt(l, 10) || 0)
+  return out.sort((a, b) => rank(b.label) - rank(a.label)).slice(0, 8)
 }

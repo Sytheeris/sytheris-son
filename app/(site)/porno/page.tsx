@@ -63,14 +63,15 @@ export default async function PornoPage({ searchParams }: { searchParams: SP }) 
 
   return (
     <div className="ht-theme dark min-h-screen bg-background pb-28 text-foreground">
-      <div className="relative overflow-hidden border-b border-white/[0.06]">
+      <div className="ht-band relative overflow-hidden border-b border-border">
+        <div className="ht-grid absolute inset-0 opacity-60" aria-hidden="true" />
         <div className="pointer-events-none absolute -top-40 left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[120px]" />
         <div className="relative mx-auto flex max-w-[1600px] flex-col gap-6 px-4 pb-8 pt-16 sm:px-6 lg:px-10">
           <div className="flex items-end justify-between gap-6">
             <div className="flex flex-col gap-2">
               <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-primary">pornhub &middot; xvideos</p>
               <h1 className="text-4xl font-bold tracking-[-0.045em] sm:text-6xl">
-                Pornolar <span className="accent-serif italic text-muted-foreground">arsivi</span>
+                Pornolar <span className="accent-serif italic text-primary">arsivi</span>
               </h1>
             </div>
             <p className="hidden max-w-[16rem] text-right text-xs leading-relaxed text-muted-foreground sm:block">
@@ -134,8 +135,8 @@ export default async function PornoPage({ searchParams }: { searchParams: SP }) 
         {items.length > 0 ? (
           <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
             {items.map((v) => (
-              <Link key={v.id} href={'/porno/' + v.id + '?t=' + encodeURIComponent(v.title) + '&p=' + encodeURIComponent(v.path) + '&src=' + v.src} className="group flex flex-col gap-2.5">
-                <div className="relative aspect-video overflow-hidden rounded-2xl bg-white/[0.03] ring-1 ring-border transition duration-300 group-hover:ring-primary/60">
+              <Link key={v.id} href={'/porno/' + v.id + '?t=' + encodeURIComponent(v.title) + '&p=' + encodeURIComponent(v.path) + '&src=' + v.src + '&th=' + encodeURIComponent(v.thumb) + '&d=' + v.duration} className="group flex flex-col gap-2.5">
+                <div className="ht-card relative aspect-video overflow-hidden rounded-2xl border border-border bg-card transition duration-300 group-hover:border-primary group-hover:ht-glow-sm">
                   {v.thumb ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -153,7 +154,7 @@ export default async function PornoPage({ searchParams }: { searchParams: SP }) 
                     </span>
                   ) : null}
                 </div>
-                <p className="font-mono text-[10px] uppercase tracking-wider text-primary/70">{v.src === 'ph' ? 'pornhub' : 'xvideos'}</p>
+                <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-primary/80"><span className="size-1 rounded-full bg-primary" />{v.src === 'ph' ? 'pornhub' : 'xvideos'}</p>
                 <h2 className="line-clamp-2 text-[13px] font-medium leading-snug text-foreground/80 transition group-hover:text-foreground">{v.title}</h2>
               </Link>
             ))}

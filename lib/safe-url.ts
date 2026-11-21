@@ -88,6 +88,13 @@ const PROXY_HOSTS = [
   'rule34.us',
   'safebooru.org',
   'pinterest.com',
+  'phncdn.com',
+  'pornhub.com',
+  'pornhub.org',
+  'xvideos.com',
+  'xvideos-cdn.com',
+  'cdn77.org',
+  'cdn77.com',
 ]
 
 export function hostAllowed(raw: string) {
