@@ -7,7 +7,8 @@ import { gateKey } from './gate'
 
 const enc = new TextEncoder()
 const used = new Set<string>()
-const DIFFICULTY = 4
+/** Leading base64url chars that must be '0'. The alphabet is 64 wide, so 3 chars is ~262k hashes (~1s), 4 would be ~16.7M. */
+const DIFFICULTY = 3
 const TTL = 5 * 60_000
 
 function toBase64Url(bytes: ArrayBuffer | Uint8Array) {
