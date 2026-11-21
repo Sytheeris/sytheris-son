@@ -4,7 +4,7 @@ compatibility_date = "2026-11-01"
 
 [[kv_namespaces]]
 binding = "LIMITS"
-id = "BURAYA_KV_ID"
+id = "9bf9eff94347459091e46ca0f5150443"
 
 [vars]
 RELAY_SECRET = "degistir-bunu-uzun-bir-string"
