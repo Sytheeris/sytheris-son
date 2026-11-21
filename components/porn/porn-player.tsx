@@ -29,9 +29,9 @@ export function PornPlayer({
   poster?: string | null
 }) {
   const key = id.replace(/^(ph|xv)-/, '')
-  const embed = src === 'xv' ? 'https://www.xvideos.com/embedframe/' + key : 'https://www.pornhub.com/embed/' + key
+  const embed = (src === 'xv' ? 'https://www.xvideos.com/embedframe/' : 'https://www.pornhub.com/embed/') + key + '?autoplay=1'
 
-  const [mode, setMode] = useState<'embed' | 'direct'>('embed')
+  const [mode, setMode] = useState<'direct' | 'embed'>('direct')
   const [list, setList] = useState<S[] | null>(null)
   const [pick, setPick] = useState(0)
   const [error, setError] = useState('')
@@ -103,7 +103,7 @@ export function PornPlayer({
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1 rounded-full border border-border p-1">
-          {(['embed', 'direct'] as const).map((m) => (
+          {(['direct', 'embed'] as const).map((m) => (
             <button
               key={m}
               type="button"
@@ -114,7 +114,7 @@ export function PornPlayer({
                 mode === m ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              {m === 'embed' ? 'Gomulu' : 'Kendi oynatici'}
+              {m === 'direct' ? 'Sytheris oynatici' : 'Gomulu'}
             </button>
           ))}
         </div>

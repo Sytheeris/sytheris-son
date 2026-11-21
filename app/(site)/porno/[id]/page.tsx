@@ -75,7 +75,7 @@ export default async function PornoWatchPage({
             <ExternalLink className="size-3.5" aria-hidden="true" />
           </a>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Yayin kaynagin kendi gomulu oynaticisindan acilir. Sorun cikarsa kendi oynaticimizi dene.
+            Yayin kendi oynaticimizda acilir. Cozulemezse gomulu oynaticiya gecebilirsin; gomulu oynaticida oynatma/durdurma seni kaynak siteye atabilir.
           </p>
         </div>
       </div>
