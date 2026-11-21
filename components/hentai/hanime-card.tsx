@@ -2,11 +2,12 @@ import Link from 'next/link'
 import { Eye, Play } from 'lucide-react'
 import type { HanimeVideo } from '@/lib/hanime/catalog'
 import { compactNumber, shortDuration } from '@/lib/hanime/format'
+import { cn } from '@/lib/utils'
 
-export function HanimeCard({ video, badge, rank }: { video: HanimeVideo; badge?: string; rank?: number }) {
+export function HanimeCard({ video, badge, rank, className }: { video: HanimeVideo; badge?: string; rank?: number; className?: string }) {
   const cover = video.cover ?? video.poster
   return (
-    <Link href={'/hentai/' + video.slug} className="ht-card group flex flex-col gap-2.5 outline-none">
+    <Link href={'/hentai/' + video.slug} className={cn('ht-card group flex flex-col gap-2.5 outline-none', className)}>
       <span className="relative block aspect-[2/3] overflow-hidden rounded-xl bg-muted ring-1 ring-border transition duration-500 group-hover:-translate-y-1.5 group-hover:ht-glow-sm group-hover:ring-primary/70 group-focus-visible:ring-2 group-focus-visible:ring-primary">
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element

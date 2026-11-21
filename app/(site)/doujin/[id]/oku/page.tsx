@@ -20,21 +20,29 @@ export default async function DoujinReader({ params }: Props) {
     <div className="ht-theme dark min-h-screen bg-background pb-20 text-foreground">
       <div className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-[900px] items-center gap-3 px-4 py-3 text-sm">
-          <Link href="/hentai/doujin" className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+          <Link href="/doujin" className="flex items-center gap-1.5 text-muted-foreground transition hover:text-foreground">
             <ArrowLeft className="size-4" /> Doujin
           </Link>
           <span className="ml-auto truncate font-mono text-[11px] text-muted-foreground">{gallery.pages} sayfa</span>
         </div>
       </div>
 
-      <h1 className="mx-auto max-w-[900px] px-4 pt-4 text-lg font-semibold">{gallery.title}</h1>
+      <div className="mx-auto flex max-w-[900px] flex-col gap-2 px-4 pb-4 pt-6">
+        <p className="label-mono text-primary">Doujin</p>
+        <h1 className="text-balance text-2xl font-semibold tracking-[-0.02em]">{gallery.title}</h1>
+      </div>
 
-      <div className="mx-auto flex max-w-[900px] flex-col gap-1 px-2 pt-4 sm:px-4">
+      <div className="mx-auto flex max-w-[900px] flex-col gap-1 px-2 sm:px-4">
         {gallery.files.map((file, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img key={file} src={img(imageUrl(file))} alt={'sayfa ' + (i + 1)} loading={i < 3 ? 'eager' : 'lazy'} className="w-full rounded-sm bg-muted" />
         ))}
-        {!gallery.files.length && <p className="py-20 text-center text-sm text-muted-foreground">Sayfalar yüklenemedi.</p>}
+        {!gallery.files.length && <p className="py-20 text-center text-sm text-muted-foreground">Sayfalar yuklenemedi.</p>}
+      </div>
+
+      <div className="mx-auto mt-8 flex max-w-[900px] items-center justify-between px-4">
+        <Link href="/doujin" className="rounded-full border border-border px-5 py-2.5 text-sm transition hover:border-primary">Rafa don</Link>
+        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{gallery.pages} sayfa</span>
       </div>
     </div>
   )

@@ -74,7 +74,7 @@ const HENTAI_COLS = [
     title: 'Kütüphane',
     links: [
       { href: '/hentai', label: 'Hentailer' },
-      { href: '/hentai/doujin', label: 'Doujinshi' },
+      { href: '/doujin', label: 'Doujinshi' },
       { href: '/porno', label: 'Pornolar' },
       { href: '/galeri', label: 'Rule34 galerisi' },
     ],

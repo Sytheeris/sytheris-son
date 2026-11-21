@@ -11,6 +11,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DoujinDetail({ params }: Props) {
   const { id } = await params
   const gallery = await getGallery(id)
-  if (!gallery) redirect('/hentai/doujin')
-  redirect('/hentai/doujin/' + id + '/oku')
+  if (!gallery) redirect('/doujin')
+  redirect('/doujin/' + id + '/oku')
 }

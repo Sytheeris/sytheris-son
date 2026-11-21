@@ -45,6 +45,8 @@ const nextConfig = {
     return [
       { source: '/admin', destination: '/', permanent: false },
       { source: '/admin/:path*', destination: '/', permanent: false },
+      { source: '/hentai/doujin', destination: '/doujin', permanent: false },
+      { source: '/hentai/doujin/:path*', destination: '/doujin/:path*', permanent: false },
     ]
   },
   async headers() {
