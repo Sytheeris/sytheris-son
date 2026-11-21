@@ -3,7 +3,13 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-/** XNXX CDN rejects bare hotlinks, so posters go through here with a proper referer. */
+/** Each CDN only serves posters to its own referer, so the host decides the header. */
+const HOSTS: { test: RegExp; referer: string }[] = [
+  { test: /(^|\.)(phncdn\.com|pornhub\.com|pornhub\.org)$/i, referer: 'https://www.pornhub.com/' },
+  { test: /(^|\.)(xvideos-cdn\.com|xvideos\.com|cdn77\.org|cdn77\.com)$/i, referer: 'https://www.xvideos.com/' },
+  { test: /(^|\.)(xnxx-cdn\.com|xnxx\.com)$/i, referer: 'https://www.xnxx.com/' },
+]
+
 export async function GET(req: Request) {
   const u = new URL(req.url).searchParams.get('u')
   if (!u) return new Response('u yok', { status: 400 })
@@ -14,10 +20,12 @@ export async function GET(req: Request) {
   } catch {
     return new Response('u bozuk', { status: 400 })
   }
-  if (!/(^|\.)xnxx-cdn\.com$/i.test(target.hostname)) return new Response('host', { status: 400 })
+
+  const rule = HOSTS.find((h) => h.test.test(target.hostname))
+  if (!rule) return new Response('host', { status: 400 })
 
   const res = await fetch(target.toString(), {
-    headers: { 'User-Agent': UA, Referer: 'https://www.xnxx.com/' },
+    headers: { 'User-Agent': UA, Accept: 'image/*', Referer: rule.referer },
     cache: 'force-cache',
   })
   if (!res.ok) return new Response('kaynak ' + res.status, { status: 502 })

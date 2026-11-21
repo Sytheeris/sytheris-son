@@ -34,6 +34,8 @@ const secs = (t: string) => {
   return total
 }
 
+const abs = (u: string) => (u.startsWith('//') ? 'https:' + u : u)
+
 const clean = (q: string) => decode(q).replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 90)
 
 function parsePh(html: string): PornItem[] {
@@ -44,7 +46,7 @@ function parsePh(html: string): PornItem[] {
     const img = (chunk.match(/data-src="([^"]+)"/i) || chunk.match(/src="(https:\/\/[^"]+\.(?:jpg|jpeg|webp)[^"]*)"/i) || [])[1] || ''
     const dur = (chunk.match(/class="duration"[^>]*>([^<]+)</i) || [])[1] || ''
     const label = (chunk.match(/title="([^"]+)"/i) || [])[1] || ''
-    out.push({ id: 'ph-' + key, src: 'ph', title: decode(label) || key, thumb: img, duration: secs(dur), path: '/view_video.php?viewkey=' + key })
+    out.push({ id: 'ph-' + key, src: 'ph', title: decode(label) || key, thumb: abs(img), duration: secs(dur), path: '/view_video.php?viewkey=' + key })
   }
   return out
 }
@@ -57,7 +59,7 @@ function parseXv(html: string): PornItem[] {
     const img = (chunk.match(/data-src="([^"]+)"/i) || [])[1] || ''
     const dur = (chunk.match(/class="duration"[^>]*>([^<]+)</i) || [])[1] || ''
     const label = (chunk.match(/title="([^"]+)"/i) || [])[1] || path.split('/').pop() || ''
-    out.push({ id: 'xv-' + path.split('/')[1].replace(/^video\./, ''), src: 'xv', title: decode(label), thumb: img, duration: secs(dur), path })
+    out.push({ id: 'xv-' + path.split('/')[1].replace(/^video\./, ''), src: 'xv', title: decode(label), thumb: abs(img), duration: secs(dur), path })
   }
   return out
 }

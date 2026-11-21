@@ -15,14 +15,22 @@ type Raw = {
   japanese_title?: string
   title?: { english?: string; japanese?: string; pretty?: string }
   num_pages?: number
-  thumbnail?: Img
+  thumbnail?: Img | string
+  cover?: Img | string
   pages?: Img[]
 }
 
 const titleOf = (raw: Raw) =>
   raw.english_title || raw.title?.english || raw.title?.pretty || raw.title?.japanese || raw.japanese_title || 'Doujinshi'
 
-const thumbOf = (raw: Raw) => (raw.thumbnail?.path ? 'https://t.nhentai.net/' + raw.thumbnail.path : '')
+const host = (p: string) => (p.startsWith('http') ? p : 'https://t.nhentai.net/' + p.replace(/^\//, ''))
+
+/** v2 returns `thumbnail` either as a bare path string or as an object; older shapes put it in `cover`. */
+const thumbOf = (raw: Raw) => {
+  const first = (v: unknown) => (typeof v === 'string' ? v : (v as Img | undefined)?.path || '')
+  const raw_thumb = first(raw.thumbnail) || first(raw.cover) || first(raw.pages?.[0]?.path)
+  return raw_thumb ? host(raw_thumb) : ''
+}
 
 const shape = (raw: Raw): NhCard => ({
   id: raw.id,
@@ -52,5 +60,5 @@ export async function getGallery(id: string): Promise<NhGallery | null> {
 }
 
 export function imageUrl(path: string) {
-  return 'https://i.nhentai.net/' + path
+  return path.startsWith('http') ? path : 'https://i.nhentai.net/' + path.replace(/^\//, '')
 }

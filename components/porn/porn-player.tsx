@@ -31,6 +31,8 @@ export function PornPlayer({
   const [list, setList] = useState<S[] | null>(null)
   const [pick, setPick] = useState(0)
   const [error, setError] = useState('')
+  const key = id.replace(/^(ph|xv)-/, '')
+  const embed = src === 'xv' ? 'https://www.xvideos.com/embedframe/' + key : 'https://www.pornhub.com/embed/' + key
 
   useEffect(() => {
     let live = true
@@ -57,7 +59,7 @@ export function PornPlayer({
       <div className="flex flex-col gap-3">
         <div className="relative aspect-video overflow-hidden rounded-3xl border border-border bg-black">
           <iframe
-            src={'https://www.pornhub.com/embed/' + id}
+            src={embed}
             title={title}
             className="absolute inset-0 size-full"
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"

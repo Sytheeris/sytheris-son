@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { FooterThemeLine } from './footer-theme-line'
+import { BackToTop } from './back-to-top'
 import { Mascot } from '@/components/mascot/mascot'
 import type { ContentMode } from '@/lib/content-mode-shared'
 
@@ -99,6 +100,27 @@ const HENTAI_COLS = [
     ],
   },
 ]
+
+function FooterBottom({ note }: { note: string }) {
+  return (
+    <div className="mt-12">
+      <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" aria-hidden="true" />
+      <div className="flex flex-col gap-5 py-7 sm:flex-row sm:items-center sm:justify-between">
+        <FooterThemeLine />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/ayarlar" className="flex h-9 items-center rounded-full border border-border px-3.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition hover:border-primary hover:text-foreground">
+            Ayarlar
+          </Link>
+          <BackToTop />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2 border-t border-border/60 pb-8 pt-5 text-[11px] leading-relaxed text-muted-foreground/80 sm:flex-row sm:items-center sm:justify-between">
+        <span className="font-mono uppercase tracking-[0.24em]">Sytheris &middot; {new Date().getFullYear()}</span>
+        <p className="max-w-xl text-pretty sm:text-right">{note}</p>
+      </div>
+    </div>
+  )
+}
 
 function FooterLinks({ cols }: { cols: { title: string; links: { href: string; label: string; external?: boolean }[] }[] }) {
   return (
