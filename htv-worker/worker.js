@@ -229,6 +229,54 @@ async function rewrite(text, base, origin) {
   return out.join('\n')
 }
 
+const RD_UA = 'web:Sytheris/1.0 (+https://sytheris-son.vercel.app)'
+
+async function rdToken() {
+  const cached = await globalThis.LIMITS.get('rd:tok')
+  if (cached) return cached
+  const id = globalThis.REDDIT_ID || ''
+  const secret = globalThis.REDDIT_SECRET || ''
+  if (!id || !secret) throw new Error('reddit anahtar yok')
+  const r = await fetch('https://www.reddit.com/api/v1/access_token', {
+    method: 'POST',
+    headers: {
+      authorization: 'Basic ' + btoa(id + ':' + secret),
+      'content-type': 'application/x-www-form-urlencoded',
+      'user-agent': RD_UA,
+    },
+    body: 'grant_type=client_credentials',
+  })
+  if (!r.ok) throw new Error('rd auth ' + r.status)
+  const j = await r.json()
+  const ttl = Math.max(120, Math.min(3500, Number(j.expires_in || 3600) - 120))
+  await globalThis.LIMITS.put('rd:tok', j.access_token, { expirationTtl: ttl })
+  return j.access_token
+}
+
+async function rdFetch(path, qs) {
+  if (!globalThis.REDDIT_ID || !globalThis.REDDIT_SECRET) {
+    const r = await fetch('https://www.reddit.com' + path + '?' + qs.toString(), {
+      headers: { 'user-agent': RD_UA, accept: 'application/json' },
+    })
+    const t = await r.text()
+    if (!r.ok || t.trimStart().startsWith('<')) {
+      return new Response(JSON.stringify({ error: 'rd html ' + r.status }), { status: 502 })
+    }
+    return new Response(t, { status: 200, headers: { 'content-type': 'application/json' } })
+  }
+  const go = (tok) =>
+    fetch('https://oauth.reddit.com' + path + '?' + qs.toString(), {
+      headers: { authorization: 'Bearer ' + tok, 'user-agent': RD_UA },
+    })
+  let tok = await rdToken()
+  let r = await go(tok)
+  if (r.status === 401) {
+    await globalThis.LIMITS.delete('rd:tok')
+    tok = await rdToken()
+    r = await go(tok)
+  }
+  return r
+}
 async function handle(req) {
     SECRET = globalThis.RELAY_SECRET || 'dev'
     const url = new URL(req.url)
@@ -322,6 +370,34 @@ async function handle(req) {
       )
     }
 
+    if (url.pathname === '/reddit') {
+      const sub = (url.searchParams.get('sub') || '').toLowerCase()
+      const id = (url.searchParams.get('id') || '').toLowerCase()
+      const sort = (url.searchParams.get('sort') || 'hot').toLowerCase()
+      const after = url.searchParams.get('after') || ''
+      const lim = Math.max(1, Math.min(100, Number(url.searchParams.get('lim') || 50)))
+      const qs = new URLSearchParams({ limit: String(lim), raw_json: '1' })
+      let path = ''
+      if (id) {
+        if (!/^[a-z0-9]{4,10}$/.test(id)) return new Response('id', { status: 400, headers: cors })
+        path = '/comments/' + id
+      } else {
+        if (!/^[a-z0-9_]{2,32}$/.test(sub)) return new Response('sub', { status: 400, headers: cors })
+        if (!['hot', 'new', 'top', 'rising'].includes(sort)) return new Response('sort', { status: 400, headers: cors })
+        if (after) qs.set('after', after)
+        if (sort === 'top') qs.set('t', 'week')
+        path = '/r/' + sub + '/' + sort
+      }
+      try {
+        const r = await rdFetch(path, qs)
+        if (!r.ok) return Response.json({ error: 'rd ' + r.status }, { status: 502, headers: cors })
+        return new Response(await r.text(), {
+          headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'public, max-age=300' },
+        })
+      } catch (err) {
+        return Response.json({ error: String(err.message || err) }, { status: 502, headers: cors })
+      }
+    }
     if (url.pathname === '/proxy') {
       const u = url.searchParams.get('u') || ''
       const s = url.searchParams.get('s') || ''

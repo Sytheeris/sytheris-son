@@ -7,5 +7,7 @@ binding = "LIMITS"
 id = "9bf9eff94347459091e46ca0f5150443"
 
 [vars]
-RELAY_SECRET = "degistir-bunu-uzun-bir-string"
-LIMIT_SECRET = "degistir-bunu-uzun-bir-string"
+RELAY_SECRET = "YBUsZNj6K0R036hrMetBYgL6ZakWrUtL"
+REDDIT_ID = ""
+REDDIT_SECRET = ""
+LIMIT_SECRET = "YBUsZNj6K0R036hrMetBYgL6ZakWrUtL"
