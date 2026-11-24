@@ -4,6 +4,7 @@ import { searchPorn, resolveSources } from './porn'
 const ORIGIN = 'https://ifsaarsivi.com'
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 const LIMIT = 48
+const HEDEF = 24
 
 const headers = {
   'User-Agent': UA,
@@ -49,12 +50,11 @@ type IfaVideo = {
 /** Yabanci partner isaretleri. "siyah" tek basina elenmez: "siyah sutyen" cok yaygin. */
 const MARK = /zenci|siyahi|siyah ten|ebony|afrik|nijerya|kenya|jamaika|karayip|arap|suriyeli|iranli|rus |rusa|ukraynali|romen|bulgar|brezilyali|kolombiyali|venezuelali|ispanyol|italyan|alman|fransiz|ingiliz|amerikali|asyali|japon|koreli|cinli|taylandli|filipinli/i
 
-/** Iki taraf da kayitli ve yabanci isareti yoksa Turk cift sayilir. */
-function couple(v: IfaVideo) {
-  if ((v.stars ?? []).length < 2) return false
-  const hay = [v.title || '', v.description || '', (v.stars ?? []).map((s) => s.name || '').join(' ')].join(' ')
-  return !MARK.test(hay)
-}
+const hay = (v: IfaVideo) =>
+  [v.title || '', v.description || '', (v.stars ?? []).map((s) => s.name || '').join(' ')].join(' ')
+
+/** Iki kayitli taraf varsa cift kabul edilir; bunlar listede one alinir. */
+const couple = (v: IfaVideo) => (v.stars ?? []).length >= 2
 
 function map(v: IfaVideo): IfsaItem {
   return {
@@ -80,21 +80,31 @@ async function chunk(offset: number, q: string, cat: string) {
   })
   if (!res.ok) throw new Error('ifsa ' + res.status)
   const json = (await res.json()) as { videos?: IfaVideo[] }
-  return (json.videos ?? []).filter((v) => v.slug && v.thumbnail_url)
+  return json.videos ?? []
 }
 
 async function ifaList(page: number, q: string, cat: string) {
-  const out: IfsaItem[] = []
+  const seen = new Set<string>()
+  const pool: IfaVideo[] = []
   let offset = (page - 1) * LIMIT
   let guard = 0
-  while (out.length < 24 && guard < 3) {
+
+  while (pool.length < HEDEF * 2 && guard < 3) {
     const list = await chunk(offset, q, cat)
     guard++
     offset += LIMIT
     if (!list.length) break
-    for (const v of list) if (couple(v)) out.push(map(v))
+    for (const v of list) {
+      if (!v.slug || !v.thumbnail_url || seen.has(v.slug)) continue
+      seen.add(v.slug)
+      if (MARK.test(hay(v))) continue
+      pool.push(v)
+    }
   }
-  return { items: out.slice(0, 24), hasNext: out.length >= 12 }
+
+  const rank = (v: IfaVideo) => (couple(v) ? 0 : 1)
+  const items = [...pool].sort((a, b) => rank(a) - rank(b)).slice(0, HEDEF).map(map)
+  return { items, hasNext: pool.length > HEDEF }
 }
 
 async function xvList(page: number, q: string) {
