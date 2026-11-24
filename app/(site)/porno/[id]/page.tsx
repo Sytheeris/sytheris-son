@@ -31,7 +31,7 @@ export default async function PornoWatchPage({
           rel="noopener noreferrer"
           className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-xs text-muted-foreground transition hover:border-primary hover:text-foreground"
         >
-          {source === 'ph' ? 'pornhub.com' : 'xvideos.com'} <ExternalLink className="size-3.5" />
+          {(source as string) === 'ph' ? 'pornhub.com' : 'xvideos.com'} <ExternalLink className="size-3.5" />
         </a>
       </div>
     </div>

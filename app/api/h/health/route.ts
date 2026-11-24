@@ -48,7 +48,8 @@ export async function GET() {
     out.chain = { playlist: pl.status, ctype: pl.headers.get('content-type'), lines: lines.length }
     const rl = relayUrl(abs)
     const u2 = new URL('https://x' + rl).searchParams.get('u') || ''
-    out.relay = { src: abs.slice(0, 70), len: u2.length, back: String(decodeRelay(u2)).slice(0, 70) }
+    const s2 = new URL('https://x' + rl).searchParams.get('s') || ''
+    out.relay = { src: abs.slice(0, 70), len: u2.length, back: String(decodeRelay(u2, s2)).slice(0, 70) }
 
     if (keyUri) {
       const keyAbs = new URL(keyUri, abs).toString()
