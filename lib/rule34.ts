@@ -47,6 +47,14 @@ export async function searchR34(tags: string, page = 1) {
     })
   }
 
+  const hardMale = /(^|\s)(penis|dick|cock|yaoi|male_only|male_focus|futanari|futa)(\s|$)/
+  const kept = items.filter((i) => {
+    const t = ' ' + i.tags.join(' ') + ' '
+    if (hardMale.test(t)) return false
+    if (/\s1boy\s/.test(t) && !/\s1girl\s/.test(t)) return false
+    return true
+  })
+
   const hasNext = items.length >= 30
-  return { items, hasNext }
+  return { items: kept, hasNext }
 }
