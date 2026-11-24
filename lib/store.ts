@@ -17,7 +17,7 @@ const gp = globalThis as unknown as { __syPool?: Pool }
 
 /**
  * Created on first use and reused across hot reloads. `allowExitOnIdle` lets build workers and scripts exit
- * instead of hanging on idle connections — one of the reasons `pnpm build` could appear to never finish.
+ * instead of hanging on idle connections ÔÇö one of the reasons `pnpm build` could appear to never finish.
  */
 function db() {
   gp.__syPool ??= new Pool({

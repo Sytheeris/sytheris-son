@@ -8,7 +8,7 @@ type Rec = { strikes: number; until: number }
 const g = globalThis as unknown as { __syBan?: Map<string, Rec> }
 const bans = (g.__syBan ??= new Map())
 
-/** [strike threshold, ban length in ms] — checked highest first. */
+/** [strike threshold, ban length in ms] ÔÇö checked highest first. */
 const STEPS: [number, number][] = [
   [20, 6 * 60 * 60 * 1000],
   [10, 30 * 60 * 1000],

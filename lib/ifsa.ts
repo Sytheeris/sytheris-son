@@ -48,7 +48,7 @@ type IfaVideo = {
 }
 
 /** Yabanci partner isaretleri. "siyah" tek basina elenmez: "siyah sutyen" cok yaygin. */
-const MARK = /zenci|siyahi|siyah ten|ebony|afrik|nijerya|kenya|jamaika|karayip|arap|suriyeli|iranli|rus |rusa|ukraynali|romen|bulgar|brezilyali|kolombiyali|venezuelali|ispanyol|italyan|alman|fransiz|ingiliz|amerikali|asyali|japon|koreli|cinli|taylandli|filipinli/i
+const MARK = /zenci|siyahi|ebony|afrik|nijerya|kenya|jamaika|karayip|rus |rusa|ukrayn|romen|bulgar|brezilya|kolombiyali|venezuelali|latin|asyali|japon|koreli|cinli|taylandli|filipinli/i
 
 const hay = (v: IfaVideo) =>
   [v.title || '', v.description || '', (v.stars ?? []).map((s) => s.name || '').join(' ')].join(' ')
@@ -102,9 +102,20 @@ async function ifaList(page: number, q: string, cat: string) {
     }
   }
 
-  const rank = (v: IfaVideo) => (couple(v) ? 0 : 1)
-  const items = [...pool].sort((a, b) => rank(a) - rank(b)).slice(0, HEDEF).map(map)
-  return { items, hasNext: pool.length > HEDEF }
+export async function resolveIfsa(src: string, path: string) {
+  if (src === 'xv') return resolveSources('xv', path)
+  if (!/^[a-z0-9-]{5,120}$/.test(path)) throw new Error('yol')
+  const res = await fetch(ORIGIN + '/video/' + path, {
+    headers: { ...headers, Accept: 'text/html,application/xhtml+xml' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(20_000),
+  })
+  if (!res.ok) throw new Error('sayfa ' + res.status)
+  const html = await res.text()
+  const m = html.match(/https:\/\/cdn\.dmcdn-mediastream\.work\/[a-f0-9-]{36}\/playlist\.m3u8/)
+  if (!m) throw new Error('kaynak yok')
+  return [{ label: 'hls', url: m[0] }]
+}
 }
 
 async function xvList(page: number, q: string) {
@@ -128,7 +139,7 @@ export async function listIfsa(o: { src?: string; page?: number; q?: string; cat
   const page = Math.max(1, o.page || 1)
   const q = (o.q || '').trim().slice(0, 60)
   if (o.src === 'xv') return xvList(page, q)
-  return ifaList(page, q, (o.cat || '').trim())
+  return ifaList(page, q, (o.cat || 'turkish').trim())
 }
 
 export async function resolveIfsa(src: string, path: string) {

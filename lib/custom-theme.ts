@@ -10,7 +10,7 @@ function srgbToLinear(c: number) {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
 }
 
-/** sRGB hex → OKLCH (L 0–1, C ~0–0.37, h degrees). */
+/** sRGB hex ÔåÆ OKLCH (L 0ÔÇô1, C ~0ÔÇô0.37, h degrees). */
 export function hexToOklch(hex: string) {
   const n = parseInt(hex.slice(1), 16)
   const r = srgbToLinear(((n >> 16) & 255) / 255)
@@ -68,7 +68,7 @@ function oklchToLinearRgb(l: number, c: number, h: number) {
   ]
 }
 
-/** OKLCH → sRGB hex, pulling chroma in until the colour fits the sRGB gamut. */
+/** OKLCH ÔåÆ sRGB hex, pulling chroma in until the colour fits the sRGB gamut. */
 export function oklchToHex(l: number, c: number, h: number) {
   let chroma = c
   let rgb = oklchToLinearRgb(l, chroma, h)

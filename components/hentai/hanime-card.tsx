@@ -42,7 +42,7 @@ export function HanimeCard({ video, badge, rank, className }: { video: HanimeVid
         <span className="line-clamp-2 text-[13px] font-semibold leading-snug text-foreground/90 transition group-hover:text-foreground">
           {video.name}
         </span>
-        <span className="truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{video.brand ?? '—'}</span>
+        <span className="truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{video.brand ?? 'ÔÇö'}</span>
       </span>
     </Link>
   )

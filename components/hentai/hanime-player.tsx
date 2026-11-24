@@ -9,41 +9,32 @@ type Source = { url: string; height: number; label: string }
 
 export function HanimePlayer({ slug, title }: { slug: string; title: string }) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const hlsRef = useRef<{ destroy: () => void; levels: { height: number }[]; currentLevel: number } | null>(null)
   const [sources, setSources] = useState<Source[]>([])
   const [active, setActive] = useState(0)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [message, setMessage] = useState('')
-  const [nonce, setNonce] = useState(0)
+  const [message, setMessage] = useState(')
 
   useEffect(() => {
     let dead = false
-    ;(async () => {
-      try {
-        const res = await fetch('/api/h/sources?slug=' + encodeURIComponent(slug), {
-          headers: { Accept: 'application/json' },
-        })
-        const text = await res.text()
-        if (!res.ok) throw new Error('Kaynak servisi ' + res.status + ' - ' + text.slice(0, 70))
-        let json: { sources?: Source[]; error?: string }
-        try {
-          json = JSON.parse(text)
-        } catch {
-          throw new Error('Servis JSON yerine HTML dondurdu.')
-        }
-        if (!json.sources || !json.sources.length) throw new Error(json.error || 'Kaynak yok')
+    fetch(`/api/h/sources?slug=${encodeURIComponent(slug)}`)
+      .then(async (r) => {
+        if (!(r.headers.get('content-type') ?? ').includes('json')) throw new Error('Servis JSON yerine HTML dondurdu - /api yolu gate tarafindan kapatilmis olabilir.')
+        const json = (await r.json()) as { sources?: Source[]; error?: string }
+        if (!r.ok || !json.sources?.length) throw new Error(json.error ?? 'kaynak yok')
         if (dead) return
         setSources(json.sources)
         setStatus('ready')
-      } catch (err) {
+      })
+      .catch((err: Error) => {
         if (dead) return
         setStatus('error')
-        setMessage(err instanceof Error ? err.message : 'Bilinmeyen hata')
-      }
-    })()
+        setMessage(err.message)
+      })
     return () => {
       dead = true
     }
-  }, [slug, nonce])
+  }, [slug])
 
   useEffect(() => {
     const el = videoRef.current
@@ -52,17 +43,16 @@ export function HanimePlayer({ slug, title }: { slug: string; title: string }) {
 
     let cleanup = () => {}
     ;(async () => {
-      const mod = await import('hls.js')
-      const Hls = mod.default
+      const { default: Hls } = await import('hls.js')
       if (Hls.isSupported()) {
-        const hls = new Hls({ maxBufferLength: 30 })
+        const hls = new Hls({ maxBufferLength: 30, enableWorker: true })
+        hlsRef.current = hls as never
         hls.loadSource(current.url)
         hls.attachMedia(el)
         hls.on(Hls.Events.ERROR, (_e, data) => {
           if (data.fatal) {
             setStatus('error')
-            const code = data.response && data.response.code ? ' HTTP ' + data.response.code : ''
-            setMessage('Yayin kesildi: ' + String(data.details || data.type) + code)
+            setMessage('Yayın kesildi. Başka kaliteyi dene.')
           }
         })
         cleanup = () => hls.destroy()
@@ -70,28 +60,22 @@ export function HanimePlayer({ slug, title }: { slug: string; title: string }) {
         el.src = current.url
       } else {
         setStatus('error')
-        setMessage('Tarayici HLS desteklemiyor.')
+        setMessage('Tarayıcı HLS desteklemiyor.')
       }
     })()
 
     return () => {
       cleanup()
+      hlsRef.current = null
     }
   }, [sources, active])
 
-  const external = 'https://hanime.tv/videos/hentai/' + slug
-
-  const retry = () => {
-    setStatus('loading')
-    setMessage('')
-    setActive(0)
-    setNonce((n) => n + 1)
-  }
+  const external = `https://hanime.tv/videos/hentai/${slug}`
 
   return (
     <div className="flex flex-col gap-3">
       <div className="relative aspect-video overflow-hidden rounded-3xl border border-border bg-black">
-        <video ref={videoRef} controls playsInline className="absolute inset-0 size-full" />
+        <video ref={videoRef} controls playsInline poster="" className="absolute inset-0 size-full" />
         {status === 'loading' && (
           <div className="absolute inset-0 grid place-items-center text-muted-foreground">
             <Loader2 className="size-6 animate-spin" />
@@ -101,14 +85,10 @@ export function HanimePlayer({ slug, title }: { slug: string; title: string }) {
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center">
             <TriangleAlert className="size-6 text-amber-400" />
             <p className="text-sm text-foreground/70">{message}</p>
-            <div className="flex gap-2">
-              <button type="button" onClick={retry} className="rounded-full border border-foreground/25 px-4 py-2 text-sm">
-                Tekrar dene
-              </button>
-              <Link href={external} target="_blank" rel="noopener noreferrer" className="rounded-full bg-rose-600 px-4 py-2 text-sm font-medium text-white">
-                hanime.tv
-              </Link>
-            </div>
+            <button type="button" onClick={() => location.reload()} className="mt-1 rounded-full border border-foreground/25 px-4 py-1.5 text-xs">Tekrar dene</button>
+            <Link href={external} target="_blank" rel="noopener noreferrer" className="rounded-full bg-rose-600 px-4 py-2 text-sm font-medium text-white">
+              hanime'de aç
+            </Link>
           </div>
         )}
       </div>
@@ -131,7 +111,7 @@ export function HanimePlayer({ slug, title }: { slug: string; title: string }) {
             ))}
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground">{sources[0]?.label || ''}</span>
+          <span className="text-xs text-muted-foreground">{sources[0]?.label ?? '}</span>
         )}
         <a href={external} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium transition hover:border-rose-500">
           {title} <ExternalLink className="size-3.5" />

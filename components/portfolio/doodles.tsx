@@ -62,7 +62,7 @@ export function Cursor({ className }: { className?: string }) {
 
 /** Circular rotating label, words separated by dots. */
 export function TextRing({ words, className }: { words: string[]; className?: string }) {
-  const text = `${words.join(' • ')} • `
+  const text = `${words.join(' ÔÇó ')} ÔÇó `
   return (
     <svg viewBox="0 0 200 200" className={cn('fo-spin', className)} aria-hidden="true">
       <defs>

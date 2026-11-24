@@ -13,7 +13,7 @@ import { ProfilePanel } from './profile-panel'
 import { MusicButton } from '@/components/music/music-button'
 
 export const NAV: { href: string; label: string; plus?: boolean }[] = [
-  { href: '/ara', label: 'Ke?f????.?fet' },
+  { href: '/ara', label: 'Keşfet' },
   { href: '/manga', label: 'Manga' },
   { href: '/takvim', label: 'Takvim' },
   { href: '/atolye', label: 'Galeri', plus: true },
@@ -35,6 +35,7 @@ export const HENTAI_NAV: { href: string; label: string; plus?: boolean }[] = [
   { href: '/porno', label: 'Pornolar' },
   { href: '/cosplay', label: 'Cosplay' },
   { href: '/ifsa', label: 'Ifsa' },
+  { href: '/galeri', label: 'Rule34' },
 ]
 
 export function isActive(pathname: string, href: string, search?: URLSearchParams | null) {
@@ -125,7 +126,7 @@ export function SiteHeader({ user, mode = 'anime' }: { user: HeaderUser | null; 
             <span className="text-[19px] font-bold tracking-[-0.02em] transition-colors group-hover:text-ink">SYTHERIS</span>
           </Link>
 
-          <nav className="mx-auto hidden items-center gap-0.5 md:flex" aria-label="Ana men?f?'?,?">
+          <nav className="mx-auto hidden items-center gap-0.5 md:flex" aria-label="Ana menü">
             {items.map((item) => {
               const active = isActive(pathname, item.href, searchParams)
               return (
@@ -155,7 +156,7 @@ export function SiteHeader({ user, mode = 'anime' }: { user: HeaderUser | null; 
               aria-label="Ara"
             >
               <Search className="size-4" />
-              <span className="hidden lg:inline">Ara?f????s??,?</span>
+              <span className="hidden lg:inline">Ara…</span>
               <kbd className="ml-auto hidden rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] lg:inline">Ctrl K</kbd>
             </button>
             <MusicButton />
@@ -167,8 +168,8 @@ export function SiteHeader({ user, mode = 'anime' }: { user: HeaderUser | null; 
                 className="flex h-10 items-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-background transition hover:bg-primary hover:text-primary-foreground"
               >
                 <LogIn className="size-4" />
-                <span className="hidden sm:inline">Giri?f????.? yap</span>
-                <span className="sr-only sm:hidden">Giri?f????.? yap</span>
+                <span className="hidden sm:inline">Giriş yap</span>
+                <span className="sr-only sm:hidden">Giriş yap</span>
               </Link>
             )}
           </div>

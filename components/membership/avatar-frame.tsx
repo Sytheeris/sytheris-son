@@ -13,7 +13,7 @@ type Props = {
 }
 
 /**
- * The avatar box (0–120 in SVG units) is the photo; ornaments overflow it by 25% on every side.
+ * The avatar box (0ÔÇô120 in SVG units) is the photo; ornaments overflow it by 25% on every side.
  * Below ~52px the bow, blossom and pendant hide via a container query so header-sized avatars stay crisp.
  */
 function RibbonRing() {

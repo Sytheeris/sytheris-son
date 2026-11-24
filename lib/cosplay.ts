@@ -26,7 +26,7 @@ const ENT: Record<string, string> = {
 }
 const decode = (t: string) => t.replace(/&[a-z#0-9]+;/gi, (m) => ENT[m.toLowerCase()] ?? ' ')
 const clean = (t: string) =>
-  decode(t).replace(/[“"].*?[”"]\s*$/, '').replace(/\s+/g, ' ').trim().slice(0, 140)
+  decode(t).replace(/[ÔÇ£"].*?[ÔÇØ"]\s*$/, '').replace(/\s+/g, ' ').trim().slice(0, 140)
 const authorOf = (t: string) => (t.split(/\scosplay\s/i)[0] || '').trim().slice(0, 60)
 
 const OK_PATH = /^https:\/\/cosplaytele\.com\/[a-z0-9-]{3,80}\/$/

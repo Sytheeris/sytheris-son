@@ -5,7 +5,7 @@ import { canCutOut } from '@/lib/cutout'
  * Full-body character art.
  * AniList only ships square-ish portrait crops, so standing artwork is looked up on Safebooru
  * (general-rated only): first the character's tag is resolved from their name and series,
- * then the best-scored solo + full_body post is picked — transparent cut-outs first.
+ * then the best-scored solo + full_body post is picked ÔÇö transparent cut-outs first.
  */
 
 const BASE = 'https://safebooru.org'
@@ -19,7 +19,7 @@ export type FullBody = { url: string; width: number; height: number; transparent
 type Post = { file_url: string; sample_url?: string; width: number; height: number; score: number | null; tags: string }
 type Suggestion = { label: string; value: string }
 
-/** Romanisation-insensitive token: "Gojou" / "Gojo" / "Gojō" all become "gojo". */
+/** Romanisation-insensitive token: "Gojou" / "Gojo" / "Goj┼ı" all become "gojo". */
 function norm(s: string) {
   return s
     .normalize('NFD')
@@ -186,7 +186,7 @@ export async function getFullBodies(name: string, series: string[], n = 2, { cut
   }
 
   if (found.length < n) add(pickMany(await posts(`${tag} solo full_body ${SAFE} sort:score:desc`), false, tag, n - found.length, false))
-  // Cleanest standee leads, whichever stage it came from — that is what makes every page read like Frieren's.
+  // Cleanest standee leads, whichever stage it came from ÔÇö that is what makes every page read like Frieren's.
   return found.sort((a, b) => (b.transparent ? 1 : 0) - (a.transparent ? 1 : 0) || (b.score ?? 0) - (a.score ?? 0))
 }
 
