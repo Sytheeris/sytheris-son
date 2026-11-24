@@ -3,6 +3,7 @@ import { searchPorn, resolveSources } from './porn'
 
 const ORIGIN = 'https://ifsaarsivi.com'
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+const LIMIT = 48
 
 const headers = {
   'User-Agent': UA,
@@ -37,6 +38,7 @@ export const CATS = [
 type IfaVideo = {
   title?: string
   slug?: string
+  description?: string
   duration?: number
   thumbnail_url?: string
   video_url?: string
@@ -44,8 +46,31 @@ type IfaVideo = {
   stars?: { name?: string }[]
 }
 
-async function ifaList(page: number, q: string, cat: string) {
-  const p = new URLSearchParams({ limit: '24', page: String(page) })
+/** Yabanci partner isaretleri. "siyah" tek basina elenmez: "siyah sutyen" cok yaygin. */
+const MARK = /zenci|siyahi|siyah ten|ebony|afrik|nijerya|kenya|jamaika|karayip|arap|suriyeli|iranli|rus |rusa|ukraynali|romen|bulgar|brezilyali|kolombiyali|venezuelali|ispanyol|italyan|alman|fransiz|ingiliz|amerikali|asyali|japon|koreli|cinli|taylandli|filipinli/i
+
+/** Iki taraf da kayitli ve yabanci isareti yoksa Turk cift sayilir. */
+function couple(v: IfaVideo) {
+  if ((v.stars ?? []).length < 2) return false
+  const hay = [v.title || '', v.description || '', (v.stars ?? []).map((s) => s.name || '').join(' ')].join(' ')
+  return !MARK.test(hay)
+}
+
+function map(v: IfaVideo): IfsaItem {
+  return {
+    id: 'ifa.' + v.slug,
+    src: 'ifa',
+    title: (v.title || '').trim().slice(0, 140),
+    thumb: v.thumbnail_url || '',
+    duration: Number(v.duration) || 0,
+    quality: v.quality || '',
+    star: (v.stars ?? []).map((s) => s.name).filter(Boolean).join(' + ').slice(0, 60),
+    path: v.slug || '',
+  }
+}
+
+async function chunk(offset: number, q: string, cat: string) {
+  const p = new URLSearchParams({ limit: String(LIMIT), offset: String(offset) })
   if (q) p.set('q', q)
   if (cat) p.set('category', cat)
   const res = await fetch(ORIGIN + '/api/videos?' + p.toString(), {
@@ -55,36 +80,37 @@ async function ifaList(page: number, q: string, cat: string) {
   })
   if (!res.ok) throw new Error('ifsa ' + res.status)
   const json = (await res.json()) as { videos?: IfaVideo[] }
+  return (json.videos ?? []).filter((v) => v.slug && v.thumbnail_url)
+}
 
-  const items: IfsaItem[] = []
-  for (const v of json.videos ?? []) {
-    if (!v.slug || !v.thumbnail_url) continue
-    items.push({
-      id: 'ifa.' + v.slug,
-      src: 'ifa',
-      title: (v.title || '').trim().slice(0, 140),
-      thumb: v.thumbnail_url,
-      duration: Number(v.duration) || 0,
-      quality: v.quality || '',
-      star: v.stars?.[0]?.name || '',
-      path: v.slug,
-    })
+async function ifaList(page: number, q: string, cat: string) {
+  const out: IfsaItem[] = []
+  let offset = (page - 1) * LIMIT
+  let guard = 0
+  while (out.length < 24 && guard < 3) {
+    const list = await chunk(offset, q, cat)
+    guard++
+    offset += LIMIT
+    if (!list.length) break
+    for (const v of list) if (couple(v)) out.push(map(v))
   }
-  return { items, hasNext: items.length >= 20 }
+  return { items: out.slice(0, 24), hasNext: out.length >= 12 }
 }
 
 async function xvList(page: number, q: string) {
   const r = await searchPorn(q || 'turk ifsa', page)
-  const items: IfsaItem[] = r.items.map((i) => ({
-    id: 'xv.' + i.id,
-    src: 'xv' as const,
-    title: i.title,
-    thumb: i.thumb,
-    duration: i.duration,
-    quality: '',
-    star: '',
-    path: i.path,
-  }))
+  const items: IfsaItem[] = r.items
+    .filter((i) => !MARK.test(i.title))
+    .map((i) => ({
+      id: 'xv.' + i.id,
+      src: 'xv' as const,
+      title: i.title,
+      thumb: i.thumb,
+      duration: i.duration,
+      quality: '',
+      star: '',
+      path: i.path,
+    }))
   return { items, hasNext: r.hasNext }
 }
 

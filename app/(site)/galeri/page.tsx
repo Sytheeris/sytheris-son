@@ -51,6 +51,10 @@ export default async function GaleriPage({ searchParams }: { searchParams: SP })
             description="Etiketleri boslukla yaz; bosluk VE anlamina gelir. Gorselde buyutmek icin dokun, ok tuslariyla gez."
           />
 
+          <div className="flex flex-wrap gap-2">
+            <Link href="/galeri" className="rounded-full border border-primary bg-primary px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-primary-foreground">Rule34</Link>
+            <Link href="/cosplay" className="rounded-full border border-border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition hover:border-primary hover:text-foreground">Cosplay</Link>
+          </div>
           <form action="/galeri" className="flex w-full max-w-xl items-center gap-2 rounded-full border border-border bg-card/70 p-1.5 pl-5 backdrop-blur transition focus-within:border-primary/60">
             <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <input name="etiket" defaultValue={tags} placeholder="etiketler (bosluk = VE)" className="h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60" />
