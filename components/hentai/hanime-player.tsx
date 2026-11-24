@@ -111,7 +111,7 @@ export function HanimePlayer({ slug, title }: { slug: string; title: string }) {
             ))}
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground">{sources[0]?.label ?? '}</span>
+          <span className="text-xs text-muted-foreground">{sources[0]?.label ?? ''}</span>
         )}
         <a href={external} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium transition hover:border-rose-500">
           {title} <ExternalLink className="size-3.5" />
