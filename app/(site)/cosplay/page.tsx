@@ -34,17 +34,26 @@ export default async function CosplayPage({ searchParams }: { searchParams: SP }
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-3 pb-24 pt-24 sm:px-5">
-      <div className="ht-band mb-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-border bg-card p-5">
-        <div>
-          <p className="label-mono text-muted-foreground">Vitrin</p>
-          <h1 className="mt-1 text-3xl font-semibold text-foreground">Cosplay</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Gercek cosplayer setleri. Set acilir, ok tuslariyla gezilir.</p>
+    <div className="mode-cosplay dark min-h-screen bg-background pb-24 text-foreground">
+      <div className="mode-band relative overflow-hidden border-b border-border">
+        <div className="ht-grid absolute inset-0 opacity-60" aria-hidden="true" />
+        <div className="pointer-events-none absolute -top-40 left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[120px]" />
+        <div className="relative mx-auto flex max-w-[1600px] flex-col gap-6 px-4 pb-8 pt-16 sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex flex-col gap-2">
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-primary">vitrin &middot; gercek</p>
+              <h1 className="text-4xl font-bold tracking-[-0.045em] sm:text-6xl">
+                Cosplay <span className="accent-serif italic text-primary">setleri</span>
+              </h1>
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground">Set acilir, ok tuslariyla gezilir.</p>
+            </div>
+            <Link href="/galeri" className="rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition hover:border-primary hover:text-foreground">
+              Rule34
+            </Link>
+          </div>
         </div>
-        <Link href="/galeri" className="rounded-full border border-border px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition hover:border-primary hover:text-foreground">
-          Rule34
-        </Link>
       </div>
+      <div className="mx-auto w-full max-w-[1600px] px-3 pt-6 sm:px-5">
 
       <div className="mb-6 flex flex-wrap gap-2">
         {CATS.map((c) => (
@@ -82,6 +91,7 @@ export default async function CosplayPage({ searchParams }: { searchParams: SP }
             Sonraki
           </Link>
         )}
+      </div>
       </div>
     </div>
   )

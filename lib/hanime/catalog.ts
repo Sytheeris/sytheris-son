@@ -127,7 +127,7 @@ const SORTERS: Record<HanimeSort, (a: HanimeVideo, b: HanimeVideo) => number> = 
 
 export const PER_PAGE = 30
 
-export type HanimeQuery = { q?: string; tag?: string; brand?: string; sort?: HanimeSort; page?: number }
+export type HanimeQuery = { q?: string; tag?: string; brand?: string; sort?: HanimeSort; page?: number; censored?: boolean }
 
 export async function searchHanime(input: HanimeQuery) {
   const all = await safeLoad()
@@ -154,8 +154,14 @@ export async function searchHanime(input: HanimeQuery) {
     }
   }
 
-  if (tag) items = items.filter((v) => v.tags.some((t) => t.text.toLowerCase() === tag || t.slug === tag))
+  if (tag) {
+    const group = TAG_GROUPS.find((g) => g.id === tag || g.label.toLowerCase() === tag)
+    const set = new Set(group ? group.tags : [tag])
+    items = items.filter((v) => v.tags.some((t) => set.has(t.text.toLowerCase()) || (t.slug ? set.has(t.slug) : false)))
+  }
   if (brand) items = items.filter((v) => v.brand?.toLowerCase() === brand)
+  if (input.censored === false) items = items.filter((v) => !v.censored)
+  if (input.censored === true) items = items.filter((v) => v.censored)
 
   if (!q) {
     const sort = input.sort && input.sort in SORTERS ? input.sort : 'trending'
@@ -206,4 +212,47 @@ export async function randomSlug() {
   const all = await safeLoad()
   if (!all.length) return null
   return all[Math.floor(Math.random() * all.length)].slug
+}
+/* Tag families: one shelf per theme, several source tags each. Keeps the
+   catalogue shallow-looking tag list from capping how deep a shelf goes. */
+export const TAG_GROUPS: { id: string; label: string; tags: string[] }[] = [
+  { id: 'oral', label: 'Oral', tags: ['blow job', 'boob job', 'hand job'] },
+  { id: 'bosalma', label: 'Ic bosalma', tags: ['creampie', 'facial'] },
+  { id: 'esaret', label: 'Esaret', tags: ['bondage', 'bdsm'] },
+  { id: 'grup', label: 'Grup', tags: ['gangbang', 'threesome', 'orgy', 'harem'] },
+  { id: 'okul', label: 'Okul', tags: ['school girl', 'teacher', 'virgin'] },
+  { id: 'fantastik', label: 'Fantastik', tags: ['fantasy', 'monster', 'tentacle'] },
+  { id: 'ntr', label: 'NTR', tags: ['ntr', 'incest'] },
+  { id: 'hizmetci', label: 'Hizmetci', tags: ['maid'] },
+  { id: 'kiyafet', label: 'Kostum', tags: ['swimsuit', 'cosplay'] },
+  { id: 'kamusal', label: 'Kamusal', tags: ['public sex', 'filmed'] },
+  { id: 'oyuncak', label: 'Oyuncak', tags: ['toys', 'masturbation'] },
+  { id: 'yuz', label: 'Yuz ifadesi', tags: ['ahegao', 'x-ray'] },
+  { id: 'sakin', label: 'Sakin', tags: ['vanilla', 'plot', 'comedy'] },
+  { id: 'gozluk', label: 'Gozluk', tags: ['glasses'] },
+  { id: 'sulu', label: 'Sulu', tags: ['watersports'] },
+  { id: 'yuri', label: 'Yuri', tags: ['yuri'] },
+  { id: 'milf', label: 'Milf', tags: ['milf'] },
+  { id: 'anal', label: 'Anal', tags: ['anal'] },
+]
+
+export async function getTagGroups() {
+  const all = await safeLoad()
+  return TAG_GROUPS.map((g) => ({
+    id: g.id,
+    label: g.label,
+    count: all.filter((v) => v.tags.some((t) => g.tags.includes(t.text.toLowerCase()))).length,
+  }))
+    .filter((g) => g.count > 0)
+    .sort((a, b) => b.count - a.count)
+}
+
+export async function getTopBrands(limit = 18) {
+  const all = await safeLoad()
+  const counts = new Map<string, number>()
+  for (const v of all) if (v.brand) counts.set(v.brand, (counts.get(v.brand) ?? 0) + 1)
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([name, count]) => ({ name, count }))
 }

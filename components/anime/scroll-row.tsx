@@ -15,9 +15,12 @@ export function ScrollRow({ children, className, label }: { children: React.Reac
     update()
     el.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
     return () => {
       el.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
+      ro.disconnect()
     }
   }, [])
 
@@ -26,6 +29,12 @@ export function ScrollRow({ children, className, label }: { children: React.Reac
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: 'smooth' })
   }
 
+  const stops = [
+    edges.start ? 'transparent 0, #000 2.25rem' : '#000 0',
+    edges.end ? '#000 calc(100% - 2.25rem), transparent 100%' : '#000 100%',
+  ]
+  const mask = `linear-gradient(to right, ${stops.join(', ')})`
+
   return (
     <div className="group/row relative">
       <div
@@ -33,8 +42,9 @@ export function ScrollRow({ children, className, label }: { children: React.Reac
         role="region"
         aria-label={label}
         tabIndex={0}
+        style={{ maskImage: mask, WebkitMaskImage: mask }}
         className={cn(
-          'scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 pt-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10',
+          'scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-5 pt-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10',
           className,
         )}
       >
@@ -45,7 +55,7 @@ export function ScrollRow({ children, className, label }: { children: React.Reac
           key={side}
           type="button"
           onClick={() => scroll(side === 'start' ? -1 : 1)}
-          aria-label={side === 'start' ? 'Geri kaydır' : 'İleri kaydır'}
+          aria-label={side === 'start' ? 'Geri kaydir' : 'Ileri kaydir'}
           className={cn(
             'absolute top-[38%] z-10 hidden size-12 -translate-y-1/2 place-items-center rounded-full border border-border bg-popover/90 shadow-xl backdrop-blur transition md:grid',
             side === 'start' ? '-left-2 lg:left-2' : '-right-2 lg:right-2',

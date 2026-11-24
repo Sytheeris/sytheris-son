@@ -1,10 +1,10 @@
 /* ============================================================
-   SYTHERIS ÔÇö cosmetics v4
+   SYTHERIS \u2014 cosmetics v4
    11 frames, 4 banner effects, 6 profile effects, 6 name styles.
    Builds on the primitives in cosmetics.css (fx-ring, fx-spinner, ÔÇĞ).
    ============================================================ */
 
-/* ================================================= FRAMES ÔÇö free */
+/* ================================================= FRAMES \u2014 free */
 .fx-frame-sumi {
   --glow: oklch(0.3 0 0);
 }
@@ -32,7 +32,7 @@
   opacity: 0.5;
 }
 
-/* ================================================= FRAMES ÔÇö plus */
+/* ================================================= FRAMES \u2014 plus */
 .fx-frame-matcha {
   --glow: oklch(0.78 0.13 135);
 }
@@ -89,7 +89,7 @@
   background: var(--primary);
 }
 
-/* ================================================= FRAMES ÔÇö ultra */
+/* ================================================= FRAMES \u2014 ultra */
 .fx-frame-tomoe {
   --glow: oklch(0.55 0.23 27);
 }

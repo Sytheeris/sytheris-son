@@ -1,0 +1,156 @@
+/* Shared poster/thumb card. Token-driven, so every mode inherits its own accent. */
+
+.pc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  outline: none;
+}
+
+.pc-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition:
+    translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 0.45s,
+    box-shadow 0.45s;
+}
+
+.pc:hover .pc-frame,
+.pc:focus-visible .pc-frame {
+  translate: 0 -5px;
+  border-radius: 1.1rem;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--primary) 70%, transparent),
+    0 26px 54px -28px color-mix(in oklch, var(--primary) 80%, transparent);
+}
+
+.pc:focus-visible .pc-frame {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.pc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.001;
+  transition:
+    scale 0.85s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.5s;
+}
+
+.pc:hover .pc-img {
+  scale: 1.06;
+}
+
+.pc-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.1) 44%, transparent 72%);
+}
+
+.pc-badges {
+  position: absolute;
+  inset: 0.5rem 0.5rem auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.pc-foot {
+  position: absolute;
+  inset: auto 0.5rem 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.pc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0.28rem;
+  background: rgb(0 0 0 / 0.62);
+  padding: 0.16rem 0.36rem;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.pc-badge-solid {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.pc-badge-clear {
+  background: rgb(255 255 255 / 0.9);
+  color: #000;
+}
+
+.pc-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.pc:hover .pc-play,
+.pc:focus-visible .pc-play {
+  opacity: 1;
+}
+
+.pc-play > span {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 14px 34px -10px color-mix(in oklch, var(--primary) 90%, transparent);
+  scale: 0.86;
+  transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pc:hover .pc-play > span {
+  scale: 1;
+}
+
+.pc-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.pc-meta {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted-foreground);
+}
+
+@media (hover: none) {
+  .pc-scrim { opacity: 0.9; }
+}

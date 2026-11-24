@@ -56,7 +56,7 @@ export default async function HanimeDetailPage({ params }: Props) {
             </div>
             <div className="flex flex-wrap gap-2">
               {video.tags.map((t) => (
-                <Link key={t.text} href={`/hentai?etiket=${encodeURIComponent(t.text)}`} className="rounded-full border border-border px-3 py-1 text-xs transition hover:border-rose-500">
+                <Link key={t.text} href={`/hentai?etiket=${encodeURIComponent(t.text)}`} className="rounded-full border border-border px-3 py-1 text-xs transition hover:border-primary">
                   {t.text}
                 </Link>
               ))}

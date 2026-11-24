@@ -34,7 +34,7 @@ async function giphy(q: string, key: string): Promise<Gif[]> {
   }))
 }
 
-/** GET /api/gifs?cat=hug or ?q=mutlu ÔÇö anime reaction GIFs (nekos.best, keyless; GIPHY when GIPHY_API_KEY is set). */
+/** GET /api/gifs?cat=hug or ?q=mutlu \u2014 anime reaction GIFs (nekos.best, keyless; GIPHY when GIPHY_API_KEY is set). */
 export async function GET(req: Request) {
   const url = new URL(req.url)
   const q = (url.searchParams.get('q') ?? '').trim().slice(0, 40)

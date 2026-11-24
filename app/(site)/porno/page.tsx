@@ -62,7 +62,7 @@ export default async function PornoPage({ searchParams }: { searchParams: SP }) 
   }
 
   return (
-    <div className="ht-theme dark min-h-screen bg-background pb-28 text-foreground">
+    <div className="mode-porn dark min-h-screen bg-background pb-28 text-foreground">
       <div className="ht-band relative overflow-hidden border-b border-border">
         <div className="ht-grid absolute inset-0 opacity-60" aria-hidden="true" />
         <div className="pointer-events-none absolute -top-40 left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[120px]" />

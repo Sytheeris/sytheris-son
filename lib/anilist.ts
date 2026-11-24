@@ -135,7 +135,7 @@ export async function getCharacter(id: number) {
 
 export type CastMember = { role: string; node: { id: number; name: { full: string; native?: string | null }; image: { large?: string | null } } }
 
-/** The cast of one anime, in billing order ÔÇö used for the character select strip and prev/next. */
+/** The cast of one anime, in billing order \u2014 used for the character select strip and prev/next. */
 export async function getCast(mediaId: number) {
   const query = `
     query ($id: Int) {

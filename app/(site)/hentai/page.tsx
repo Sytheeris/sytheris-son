@@ -26,12 +26,13 @@ export const dynamic = 'force-dynamic'
 export default async function HentaiPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams
   const page = Math.max(1, Number(sp.sayfa) || 1)
-  const filtered = Boolean(sp.q || sp.etiket || sp.studyo || sp.sira || page > 1)
+  const sansur = sp.sansur === 'yok' ? false : sp.sansur === 'var' ? true : undefined
+  const filtered = Boolean(sp.q || sp.etiket || sp.studyo || sp.sira || sp.sansur || page > 1)
 
   if (!filtered) return <HentaiHome />
 
   const href = (next: Record<string, string | null>) => {
-    const merged = { q: sp.q ?? null, etiket: sp.etiket ?? null, studyo: sp.studyo ?? null, sira: sp.sira ?? null, ...next }
+    const merged = { q: sp.q ?? null, etiket: sp.etiket ?? null, studyo: sp.studyo ?? null, sira: sp.sira ?? null, sansur: sp.sansur ?? null, ...next }
     const p = new URLSearchParams()
     for (const [k, v] of Object.entries(merged)) if (v) p.set(k, v)
     const q = p.toString()
@@ -43,6 +44,7 @@ export default async function HentaiPage({ searchParams }: { searchParams: SP })
     tag: sp.etiket,
     brand: sp.studyo,
     sort: (sp.sira as HanimeSort | undefined) ?? 'trending',
+    censored: sansur,
     page,
   })
 
@@ -77,6 +79,15 @@ export default async function HentaiPage({ searchParams }: { searchParams: SP })
                 {s.label}
               </Link>
             ))}
+            <Link
+              href={href({ sansur: sansur === false ? null : 'yok' })}
+              className={cn(
+                'rounded-full px-3.5 py-1.5 text-xs font-medium transition',
+                sansur === false ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              Sansursuz
+            </Link>
           </div>
           <p className="ml-auto font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{result.total.toLocaleString('tr-TR')} sonuc</p>
         </div>

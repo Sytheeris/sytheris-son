@@ -25,7 +25,7 @@ type Props = {
 }
 
 /**
- * Syra ÔÇö the Sytheris mascot. `mood` picks the artwork, `pose` picks the crop:
+ * Syra \u2014 the Sytheris mascot. `mood` picks the artwork, `pose` picks the crop:
  * `full` shows the waist-up artwork, `portrait` crops to the upper body, `bust` is a circular face crop.
  */
 export function Mascot({ className, pose = 'full', mood = 'wave', float = false, say, bubbleSide = 'left', priority, glow }: Props) {

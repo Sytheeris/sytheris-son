@@ -1,5 +1,5 @@
 /* Unlayered on purpose: must win over the unlayered .dark token block in globals.css. */
-/* ---------- Cinema mode ÔÇö a darkened screening room lit by marquee bulbs ---------- */
+/* ---------- Cinema mode \u2014 a darkened screening room lit by marquee bulbs ---------- */
 .cine.cine,
 .cine .dark {
   color-scheme: dark;
@@ -143,7 +143,7 @@
   background-repeat: no-repeat;
 }
 
-/* Lit marquee sign ÔÇö the ticker under the cinema hero */
+/* Lit marquee sign \u2014 the ticker under the cinema hero */
 .cine-marquee {
   background:
     linear-gradient(180deg, color-mix(in oklch, var(--primary) 10%, var(--scrim)), var(--scrim));

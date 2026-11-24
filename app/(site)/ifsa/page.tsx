@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Clock, Search } from 'lucide-react'
 import { listIfsa, thumbUrl, SOURCES, CATS } from '@/lib/ifsa'
 import { SectionHeading } from '@/components/anime/section-heading'
+import { PosterCard } from '@/components/ui/poster-card'
 
 export const metadata: Metadata = { title: 'Ifsa', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
@@ -48,20 +49,28 @@ export default async function IfsaPage({ searchParams }: { searchParams: SP }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-3 pb-24 pt-24 sm:px-5">
-      <div className="ht-band mb-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-border bg-card p-5">
-        <div>
-          <p className="label-mono text-muted-foreground">Yerli</p>
-          <h1 className="mt-1 text-3xl font-semibold text-foreground">Turk Ifsa</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Yerli amator ve ifsa kayitlari.</p>
+    <div className="mode-ifsa dark min-h-screen bg-background pb-24 text-foreground">
+      <div className="mode-band relative overflow-hidden border-b border-border">
+        <div className="ht-grid absolute inset-0 opacity-60" aria-hidden="true" />
+        <div className="pointer-events-none absolute -top-40 left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[120px]" />
+        <div className="relative mx-auto flex max-w-[1500px] flex-col gap-6 px-4 pb-8 pt-16 sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex flex-col gap-2">
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-primary">yerli &middot; arsiv</p>
+              <h1 className="text-4xl font-bold tracking-[-0.045em] sm:text-6xl">
+                Turk <span className="accent-serif italic text-primary">ifsa</span>
+              </h1>
+            </div>
+            <form action="/ifsa" className="flex w-full max-w-sm items-center gap-2 rounded-2xl border border-border bg-card/60 p-1.5 pl-4">
+              {src === 'xv' && <input type="hidden" name="kaynak" value="xv" />}
+              <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <input name="q" defaultValue={q} placeholder="Ara..." className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
+              <button className="h-10 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">Ara</button>
+            </form>
+          </div>
         </div>
-        <form action="/ifsa" className="flex w-full max-w-sm items-center gap-2 rounded-full border border-border bg-background p-1 pl-4">
-          {src === 'xv' && <input type="hidden" name="kaynak" value="xv" />}
-          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <input name="q" defaultValue={q} placeholder="Ara..." className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none" />
-          <button className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Ara</button>
-        </form>
       </div>
+      <div className="mx-auto w-full max-w-[1500px] px-3 pt-6 sm:px-5">
 
       <div className="mb-3 flex flex-wrap gap-2">
         {SOURCES.map((s) => (
@@ -99,21 +108,21 @@ export default async function IfsaPage({ searchParams }: { searchParams: SP }) {
         <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {items.map((v) => (
             <li key={v.id}>
-              <Link href={detail(v.id, v.path, v.title, v.thumb, v.duration)} className="ht-card group block">
-                <span className="relative block aspect-video overflow-hidden rounded-xl border border-border bg-card">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={thumbUrl(v.thumb)} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-700 group-hover:scale-[1.05]" />
-                  <span className="absolute left-2 top-2 rounded bg-black/65 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-white/85">{v.src === 'xv' ? 'xv' : 'ifsa'}</span>
-                  {v.duration ? (
-                    <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9px] tabular-nums text-white/90">
-                      <Clock className="size-2.5" aria-hidden="true" />
-                      {clock(v.duration)}
+              <PosterCard
+                wide
+                href={detail(v.id, v.path, v.title, v.thumb, v.duration)}
+                title={v.title}
+                image={thumbUrl(v.thumb)}
+                meta={v.star ?? (v.src === 'xv' ? 'xvideos' : 'ifsa')}
+                topLeft={<span className="pc-badge">{v.src === 'xv' ? 'xv' : 'ifsa'}</span>}
+                bottomRight={
+                  v.duration ? (
+                    <span className="pc-badge tabular-nums">
+                      <Clock className="size-2.5" aria-hidden="true" /> {clock(v.duration)}
                     </span>
-                  ) : null}
-                </span>
-                <span className="mt-2 block line-clamp-2 text-[13px] leading-snug text-foreground transition group-hover:text-primary">{v.title}</span>
-                {v.star && <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-wider text-muted-foreground">{v.star}</span>}
-              </Link>
+                  ) : null
+                }
+              />
             </li>
           ))}
         </ul>
@@ -132,6 +141,7 @@ export default async function IfsaPage({ searchParams }: { searchParams: SP }) {
             Sonraki
           </Link>
         )}
+      </div>
       </div>
     </div>
   )

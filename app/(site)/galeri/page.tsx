@@ -36,20 +36,31 @@ export default async function GaleriPage({ searchParams }: { searchParams: SP })
   }
 
   return (
-    <div className="ht-theme dark min-h-screen bg-background pb-24 text-foreground">
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-8 px-4 pt-16 sm:px-6 lg:px-10">
-        <div className="flex flex-col gap-2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-primary">rule34</p>
-          <h1 className="text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
-            Galeri <span className="accent-serif italic text-muted-foreground">duvari</span>
-          </h1>
+    <div className="mode-r34 dark min-h-screen bg-background pb-24 text-foreground">
+      <div className="mode-band relative overflow-hidden border-b border-border">
+        <div className="ht-grid absolute inset-0 opacity-60" aria-hidden="true" />
+        <div className="pointer-events-none absolute -top-40 left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[120px]" />
+        <div className="relative mx-auto flex max-w-[1600px] flex-col gap-6 px-4 pb-8 pt-16 sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex flex-col gap-2">
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-primary">rule34 &middot; arsiv</p>
+              <h1 className="text-4xl font-bold tracking-[-0.045em] sm:text-6xl">
+                Galeri <span className="accent-serif italic text-primary">duvari</span>
+              </h1>
+            </div>
+            <Link href="/cosplay" className="rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition hover:border-primary hover:text-foreground">
+              Cosplay
+            </Link>
+          </div>
+          <form action="/galeri" className="flex w-full max-w-xl items-center gap-2 rounded-2xl border border-border bg-card/60 p-1.5 pl-5">
+            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <input name="etiket" defaultValue={tags} placeholder="etiketler (bosluk = VE)" className="h-11 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60" />
+            <button className="h-11 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground">Getir</button>
+          </form>
         </div>
+      </div>
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-8 px-4 pt-8 sm:px-6 lg:px-10">
 
-        <form action="/galeri" className="flex w-full max-w-xl items-center gap-2 rounded-full border border-border bg-card/60 p-1.5 pl-5">
-          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <input name="etiket" defaultValue={tags} placeholder="etiketler (bosluk = VE)" className="h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60" />
-          <button className="h-10 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Getir</button>
-        </form>
 
         {error && <p className="rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm text-primary">{error}</p>}
 

@@ -200,7 +200,7 @@
 
 /*
  * Welcome film slate (/hosgeldin). Same idea as the boot intro: CSS owns the whole timeline, so the slate
- * plays from first paint and always leaves by itself ÔÇö even if the page never hydrates.
+ * plays from first paint and always leaves by itself \u2014 even if the page never hydrates.
  */
 @property --film-n {
   syntax: '<integer>';

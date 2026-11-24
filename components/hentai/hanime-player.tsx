@@ -86,7 +86,7 @@ export function HanimePlayer({ slug, title }: { slug: string; title: string }) {
             <TriangleAlert className="size-6 text-amber-400" />
             <p className="text-sm text-foreground/70">{message}</p>
             <button type="button" onClick={() => location.reload()} className="mt-1 rounded-full border border-foreground/25 px-4 py-1.5 text-xs">Tekrar dene</button>
-            <Link href={external} target="_blank" rel="noopener noreferrer" className="rounded-full bg-rose-600 px-4 py-2 text-sm font-medium text-white">
+            <Link href={external} target="_blank" rel="noopener noreferrer" className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-white">
               hanime'de aç
             </Link>
           </div>
@@ -103,7 +103,7 @@ export function HanimePlayer({ slug, title }: { slug: string; title: string }) {
                 onClick={() => setActive(i)}
                 className={cn(
                   'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-                  i === active ? 'border-rose-500 bg-rose-600 text-white' : 'border-border hover:border-rose-500/60',
+                  i === active ? 'border-primary bg-primary text-white' : 'border-border hover:border-primary/60',
                 )}
               >
                 {s.label}
@@ -113,7 +113,7 @@ export function HanimePlayer({ slug, title }: { slug: string; title: string }) {
         ) : (
           <span className="text-xs text-muted-foreground">{sources[0]?.label ?? ''}</span>
         )}
-        <a href={external} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium transition hover:border-rose-500">
+        <a href={external} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium transition hover:border-primary">
           {title} <ExternalLink className="size-3.5" />
         </a>
       </div>

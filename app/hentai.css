@@ -1,4 +1,4 @@
-/* Hentai mode ÔÇö pink-shifted token layer.
+/* Hentai mode \u2014 pink-shifted token layer.
    Pages stay on the site's own token classes (bg-background, border-border,
    bg-primary...); this file only re-hues them so the shell (active nav pill,
    focus rings, cards, footer) turns pink with the content. */
@@ -14,15 +14,15 @@
 
 /* bloom for hero + card hover; token-derived so it never drifts */
 .ht-glow {
-  box-shadow: 0 28px 64px -28px oklch(0.68 0.22 352 / 0.55);
+  box-shadow: 0 28px 64px -28px color-mix(in oklch, var(--primary) 55%, transparent);
 }
 .ht-glow-sm {
-  box-shadow: 0 18px 44px -24px oklch(0.68 0.22 352 / 0.5);
+  box-shadow: 0 18px 44px -24px color-mix(in oklch, var(--primary) 50%, transparent);
 }
 
 .ht-hero-veil {
   background:
-    radial-gradient(ellipse 80% 60% at 18% -10%, oklch(0.68 0.22 352 / 0.26), transparent 62%),
+    radial-gradient(ellipse 80% 60% at 18% -10%, color-mix(in oklch, var(--primary) 26%, transparent), transparent 62%),
     linear-gradient(to bottom, oklch(0.13 0.02 352 / 0.55), oklch(0.13 0.02 352 / 0.94) 62%, var(--background));
 }
 
@@ -37,7 +37,7 @@
 
 .ht-word {
   color: transparent;
-  -webkit-text-stroke: 1px oklch(0.68 0.22 352 / 0.42);
+  -webkit-text-stroke: 1px color-mix(in oklch, var(--primary) 42%, transparent);
   letter-spacing: -0.06em;
   line-height: 0.78;
 }
@@ -52,7 +52,7 @@
 }
 .ht-chip:hover {
   border-color: var(--primary);
-  background: oklch(0.68 0.22 352 / 0.12);
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
   color: var(--foreground);
 }
 
@@ -67,7 +67,7 @@
 }
 
 .ht-rule {
-  background: linear-gradient(90deg, transparent, oklch(0.68 0.22 352 / 0.55), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--primary) 55%, transparent), transparent);
 }
 /* editorial numerals + hero band for the hentai top ten */
 .ht-numeral {
@@ -77,12 +77,59 @@
 .ht-giant {
   color: transparent;
   -webkit-text-stroke: 1.5px oklch(0.98 0.01 352 / 0.16);
-  background: linear-gradient(180deg, oklch(0.68 0.22 352 / 0.32) 0%, transparent 70%);
+  background: linear-gradient(180deg, color-mix(in oklch, var(--primary) 32%, transparent) 0%, transparent 70%);
   -webkit-background-clip: text;
   background-clip: text;
 }
 .ht-band {
   background:
-    radial-gradient(ellipse 70% 120% at 12% 0%, oklch(0.68 0.22 352 / 0.2), transparent 60%),
+    radial-gradient(ellipse 70% 120% at 12% 0%, color-mix(in oklch, var(--primary) 20%, transparent), transparent 60%),
     linear-gradient(to bottom, oklch(0.13 0.02 352 / 0.7), var(--background));
+}
+/* ---------- Mode skins: one system, one accent per content type ---------- */
+.mode-hentai {
+  --hue: 352;
+  --chroma: 0.2;
+  --primary: oklch(0.68 0.22 352);
+  --primary-foreground: oklch(0.99 0.008 352);
+  --ink-light: oklch(0.56 0.2 352);
+  --ink-dark: oklch(0.83 0.14 352);
+}
+.mode-porn {
+  --hue: 42;
+  --chroma: 0.19;
+  --primary: oklch(0.78 0.16 62);
+  --primary-foreground: oklch(0.2 0.04 62);
+  --ink-light: oklch(0.56 0.15 55);
+  --ink-dark: oklch(0.85 0.13 70);
+}
+.mode-cosplay {
+  --hue: 305;
+  --chroma: 0.17;
+  --primary: oklch(0.72 0.19 305);
+  --primary-foreground: oklch(0.99 0.01 305);
+  --ink-light: oklch(0.55 0.18 305);
+  --ink-dark: oklch(0.85 0.12 305);
+}
+.mode-ifsa {
+  --hue: 205;
+  --chroma: 0.16;
+  --primary: oklch(0.74 0.14 205);
+  --primary-foreground: oklch(0.17 0.04 205);
+  --ink-light: oklch(0.53 0.14 205);
+  --ink-dark: oklch(0.83 0.12 205);
+}
+.mode-r34 {
+  --hue: 262;
+  --chroma: 0.18;
+  --primary: oklch(0.7 0.18 262);
+  --primary-foreground: oklch(0.99 0.01 262);
+  --ink-light: oklch(0.54 0.17 262);
+  --ink-dark: oklch(0.83 0.13 262);
+}
+
+.mode-band {
+  background:
+    radial-gradient(ellipse 70% 120% at 12% 0%, color-mix(in oklch, var(--primary) 20%, transparent), transparent 60%),
+    linear-gradient(to bottom, oklch(0.13 0.02 var(--hue) / 0.7), var(--background));
 }

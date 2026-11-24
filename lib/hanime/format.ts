@@ -1,5 +1,5 @@
 export function shortDuration(ms: number) {
-  if (!ms) return 'ÔÇö'
+  if (!ms) return '\u2014'
   const total = Math.round(ms / 1000)
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)
