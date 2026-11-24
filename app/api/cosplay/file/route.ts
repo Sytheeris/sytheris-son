@@ -4,7 +4,7 @@ import { proxyUrl, UPSTREAM_HEADERS } from '@/lib/hanime/relay'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const HOSTS = [/^([a-z0-9-]+\.)*redd\.it$/, /^([a-z0-9-]+\.)*redditmedia\.com$/, /^([a-z0-9-]+\.)*rule34\.[a-z]+$/]
+const HOSTS = [/^([a-z0-9-]+\.)*cosplaytele\.com$/, /^([a-z0-9-]+\.)*redd\.it$/, /^([a-z0-9-]+\.)*rule34\.[a-z]+$/]
 
 export async function GET(req: NextRequest) {
   const u = req.nextUrl.searchParams.get('u') || ''
@@ -27,8 +27,8 @@ export async function GET(req: NextRequest) {
 
   const upstream = /rule34\.[a-z]+$/.test(host) ? proxyUrl(target) : target
   const up = await fetch(upstream, {
-    headers: { ...UPSTREAM_HEADERS, Accept: 'image/*,*/*' },
-    signal: AbortSignal.timeout(20_000),
+    headers: { ...UPSTREAM_HEADERS, Referer: 'https://cosplaytele.com/', Accept: 'image/*,*/*' },
+    signal: AbortSignal.timeout(25_000),
   })
   if (!up.ok) return new Response('upstream ' + up.status, { status: 502 })
 

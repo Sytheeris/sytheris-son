@@ -1,124 +1,81 @@
 import 'server-only'
-import { searchR34 } from './rule34'
 
-const WORKER = (process.env.HANIME_WORKER_URL || '').replace(/\/$/, '')
+const ORIGIN = 'https://cosplaytele.com'
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
-export type CosplayImage = { url: string; w: number; h: number }
-export type CosplaySet = {
-  id: string
-  source: 'rd' | 'r34'
-  author: string
-  sub: string
-  title: string
-  permalink: string
-  images: CosplayImage[]
+const headers = {
+  'User-Agent': UA,
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9,tr;q=0.8',
+  Referer: ORIGIN + '/',
 }
-export type CosplayPage = { sets: CosplaySet[]; hasNext: boolean; after: string }
 
-export const SUBS = [
-  { id: 'cosplaygirls', label: 'Cosplay Girls' },
-  { id: 'nsfwcosplay', label: 'NSFW Cosplay' },
-  { id: 'cosplaylewd', label: 'Cosplay Lewd' },
+export const CATS = [
+  { id: 'cosplay-ero', label: 'Erotik' },
+  { id: 'cosplay-nudee', label: 'Ciplak' },
+  { id: 'cosplay', label: 'Genel' },
+  { id: 'video-cosplayyy', label: 'Video' },
 ] as const
 
-export const TAGS = ['genshin impact', 'hololive', 'blue archive', 'honkai', 'league of legends', 'nier', 'zelda'] as const
+export type CosplaySet = { id: string; path: string; title: string; author: string; cover: string }
+export type CosplayList = { sets: CosplaySet[]; hasNext: boolean }
 
-type RdData = {
-  id: string
-  author?: string
-  subreddit?: string
-  title?: string
-  permalink?: string
-  url?: string
-  url_overridden_by_dest?: string
-  gallery_data?: { items?: { media_id: string }[] }
-  media_metadata?: Record<string, { s?: { u?: string; gif?: string } }>
-  preview?: { images?: { source?: { url?: string; width?: number; height?: number } }[] }
+const ENT: Record<string, string> = {
+  '&#8211;': '-', '&#8212;': '-', '&#8216;': "'", '&#8217;': "'", '&#8220;': '"', '&#8221;': '"',
+  '&amp;': '&', '&quot;': '"', '&#039;': "'", '&#39;': "'", '&nbsp;': ' ',
 }
+const decode = (t: string) => t.replace(/&[a-z#0-9]+;/gi, (m) => ENT[m.toLowerCase()] ?? ' ')
+const clean = (t: string) =>
+  decode(t).replace(/[“"].*?[”"]\s*$/, '').replace(/\s+/g, ' ').trim().slice(0, 140)
+const authorOf = (t: string) => (t.split(/\scosplay\s/i)[0] || '').trim().slice(0, 60)
 
-const IMG = /\.(jpe?g|png|webp)(\?|$)/i
-const unesc = (u: string) => u.replace(/&amp;/g, '&')
+const OK_PATH = /^https:\/\/cosplaytele\.com\/[a-z0-9-]{3,80}\/$/
 
-function imagesOf(d: RdData): CosplayImage[] {
-  const out: CosplayImage[] = []
-  const push = (raw: string, w: number, h: number) => {
-    const u = unesc(raw)
-    if (!/^https:\/\/(i|preview|external-preview)\.redd\.it\//.test(u)) return
-    if (!out.some((o) => o.url === u)) out.push({ url: u, w, h })
-  }
+export async function listCosplay(cat: string, page = 1): Promise<CosplayList> {
+  const c = CATS.some((x) => x.id === cat) ? cat : 'cosplay-ero'
+  const p = Math.max(1, page)
+  const url = ORIGIN + '/category/' + c + '/' + (p > 1 ? 'page/' + p + '/' : '')
+  const res = await fetch(url, { headers, cache: 'no-store', signal: AbortSignal.timeout(20_000) })
+  if (!res.ok) throw new Error('cosplaytele ' + res.status)
+  const html = await res.text()
 
-  const meta = d.media_metadata || {}
-  for (const item of d.gallery_data?.items ?? []) {
-    const m = meta[item.media_id]
-    const src = m?.s?.u || m?.s?.gif
-    if (src) push(src, 0, 0)
-  }
-  if (!out.length) {
-    const direct = d.url_overridden_by_dest || d.url || ''
-    if (IMG.test(direct)) push(direct, 0, 0)
-  }
-  if (!out.length) {
-    const src = d.preview?.images?.[0]?.source
-    if (src?.url) push(src.url, src.width ?? 0, src.height ?? 0)
-  }
-  return out
-}
-
-async function reddit(sub: string, after: string): Promise<CosplayPage> {
-  const p = new URLSearchParams({ sub, sort: 'hot', lim: '50' })
-  if (after) p.set('after', after)
-  const res = await fetch(WORKER + '/reddit?' + p.toString(), { cache: 'no-store', signal: AbortSignal.timeout(15_000) })
-  if (!res.ok) throw new Error('reddit ' + res.status)
-  const json = (await res.json()) as { data?: { after?: string | null; children?: { data?: RdData }[] } }
-  if (!json.data) throw new Error('reddit govde')
   const sets: CosplaySet[] = []
-  for (const c of json.data.children ?? []) {
-    const d = c.data
-    if (!d?.id) continue
-    if ((d.url || '').includes('v.redd.it')) continue
-    const images = imagesOf(d)
-    if (!images.length) continue
-    sets.push({
-      id: d.id,
-      source: 'rd',
-      author: d.author || 'bilinmiyor',
-      sub: d.subreddit || sub,
-      title: (d.title || '').trim().slice(0, 140),
-      permalink: 'https://www.reddit.com' + (d.permalink || '/r/' + sub + '/comments/' + d.id + '/'),
-      images,
-    })
+  const seen = new Set<string>()
+  for (const chunk of html.split('class="col post-item"').slice(1)) {
+    const path = (chunk.match(/href="(https:\/\/cosplaytele\.com\/[a-z0-9-]{3,80}\/)"/i) || [])[1]
+    const cover = (chunk.match(/src="(https:\/\/cosplaytele\.com\/wp-content\/uploads\/[^"]+)"/i) || [])[1]
+    const raw =
+      (chunk.match(/aria-label="([^"]{3,220})"/i) || [])[1] ||
+      (chunk.match(/class="plain">([^<]{3,220})</i) || [])[1] ||
+      ''
+    if (!path || !cover || !raw || seen.has(path)) continue
+    seen.add(path)
+    const title = clean(raw)
+    if (!title) continue
+    sets.push({ id: path.split('/').filter(Boolean).pop() || path, path, title, author: authorOf(title), cover })
   }
-  if (!sets.length) throw new Error('reddit bos')
-  return { sets, hasNext: Boolean(json.data.after), after: json.data.after || '' }
+
+  return { sets, hasNext: html.includes('/page/' + (p + 1) + '/') }
 }
 
-async function r34(tag: string, page: number): Promise<CosplayPage> {
-  const r = await searchR34(('cosplay ' + tag).trim(), page)
-    const rank = (t: string[]) => (t.some((x) => x === 'photo' || x === 'real' || x === 'irl') ? 0 : 1)
-  const sets: CosplaySet[] = [...r.items].sort((a, b) => rank(a.tags) - rank(b.tags)).map((i) => ({
-    id: 'r34-' + i.id,
-    source: 'r34' as const,
-    author: '',
-    sub: 'rule34',
-    title: i.tags.slice(0, 6).join(' / '),
-    permalink: 'https://rule34.us/index.php?r=posts/view&id=' + i.id,
-    images: [{ url: i.file, w: 0, h: 0 }],
-  }))
-  return { sets, hasNext: r.hasNext, after: '' }
-}
+export async function cosplaySet(path: string) {
+  if (!OK_PATH.test(path)) throw new Error('yol')
+  const res = await fetch(path, { headers, cache: 'no-store', signal: AbortSignal.timeout(25_000) })
+  if (!res.ok) throw new Error('sayfa ' + res.status)
+  const html = await res.text()
 
-/** Reddit for real cosplayers; rule34 takes over for tags and whenever Reddit is unreachable. */
-export async function searchCosplay(o: { sub?: string; tag?: string; page?: number; after?: string }): Promise<CosplayPage> {
-  const tag = (o.tag || '').trim().slice(0, 40)
-  const page = Math.max(1, o.page || 1)
-  if (tag) return r34(tag, page)
-  const sub = SUBS.some((s) => s.id === o.sub) ? (o.sub as string) : 'cosplaygirls'
-  if (!WORKER) return r34('', page)
-  try {
-    return await reddit(sub, o.after || '')
-  } catch {
-    return r34('', page)
-  }
+  const title = clean((html.match(/<h1[^>]*>([\s\S]{0,300}?)<\/h1>/) || [])[1] || '')
+  const num = (u: string) => Number((u.match(/-(\d+)_result\./i) || [])[1] || 0)
+  const urls = [
+    ...new Set(
+      [...html.matchAll(/https:\/\/cosplaytele\.com\/wp-content\/uploads\/[^"'\s\\]+?_result\.(?:webp|jpe?g|png)/gi)].map((m) => m[0]),
+    ),
+  ]
+    .filter((u) => !/\/2024\/01\//.test(u))
+    .sort((a, b) => num(a) - num(b))
+
+  if (!urls.length) throw new Error('galeri bos')
+  return { title, author: authorOf(title), images: urls.slice(0, 200) }
 }
 
 export const fileUrl = (u: string) => '/api/cosplay/file?u=' + Buffer.from(u).toString('base64url')
