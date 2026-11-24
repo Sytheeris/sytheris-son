@@ -40,5 +40,17 @@ export const UPSTREAM_HEADERS = {
   'User-Agent':
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   Referer: 'https://hanime.tv/',
-  Origin: 'https://hanime.tv',
+    Origin: 'https://hanime.tv',
+  Accept: '*/*',
+  'Accept-Encoding': 'identity',
+  'Accept-Language': 'en-US,en;q=0.9',
+  'sec-fetch-dest': 'empty',
+  'sec-fetch-mode': 'cors',
+  'sec-fetch-site': 'same-site',
+}
+const WORKER = (process.env.HANIME_WORKER_URL || '').replace(/\/$/, '')
+
+export function proxyUrl(url: string) {
+  if (!WORKER) return url
+  return WORKER + '/proxy?u=' + Buffer.from(url).toString('base64url')
 }

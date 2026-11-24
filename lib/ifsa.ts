@@ -53,8 +53,9 @@ const MARK = /zenci|siyahi|ebony|afrik|nijerya|kenya|jamaika|karayip|rus |rusa|u
 const hay = (v: IfaVideo) =>
   [v.title || '', v.description || '', (v.stars ?? []).map((s) => s.name || '').join(' ')].join(' ')
 
-/** Iki kayitli taraf varsa cift kabul edilir; bunlar listede one alinir. */
 const couple = (v: IfaVideo) => (v.stars ?? []).length >= 2
+
+const turkishStar = (v: IfaVideo) => /[çğıöşü]/i.test((v.stars ?? []).map((s) => s.name || '').join(' '))
 
 function map(v: IfaVideo): IfsaItem {
   return {
@@ -102,20 +103,9 @@ async function ifaList(page: number, q: string, cat: string) {
     }
   }
 
-export async function resolveIfsa(src: string, path: string) {
-  if (src === 'xv') return resolveSources('xv', path)
-  if (!/^[a-z0-9-]{5,120}$/.test(path)) throw new Error('yol')
-  const res = await fetch(ORIGIN + '/video/' + path, {
-    headers: { ...headers, Accept: 'text/html,application/xhtml+xml' },
-    cache: 'no-store',
-    signal: AbortSignal.timeout(20_000),
-  })
-  if (!res.ok) throw new Error('sayfa ' + res.status)
-  const html = await res.text()
-  const m = html.match(/https:\/\/cdn\.dmcdn-mediastream\.work\/[a-f0-9-]{36}\/playlist\.m3u8/)
-  if (!m) throw new Error('kaynak yok')
-  return [{ label: 'hls', url: m[0] }]
-}
+  const rank = (v: IfaVideo) => (turkishStar(v) ? 0 : 2) + (couple(v) ? 0 : 1)
+  const items = [...pool].sort((a, b) => rank(a) - rank(b)).slice(0, HEDEF).map(map)
+  return { items, hasNext: pool.length > HEDEF }
 }
 
 async function xvList(page: number, q: string) {
