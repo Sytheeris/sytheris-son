@@ -134,16 +134,16 @@ export async function listIfsa(o: { src?: string; page?: number; q?: string; cat
 export async function resolveIfsa(src: string, path: string) {
   if (src === 'xv') return resolveSources('xv', path)
   if (!/^[a-z0-9-]{5,120}$/.test(path)) throw new Error('yol')
-  const res = await fetch(ORIGIN + '/api/videos?slug=' + encodeURIComponent(path), {
-    headers,
+  const res = await fetch(ORIGIN + '/video/' + path, {
+    headers: { ...headers, Accept: 'text/html,application/xhtml+xml' },
     cache: 'no-store',
     signal: AbortSignal.timeout(20_000),
   })
-  if (!res.ok) throw new Error('ifsa ' + res.status)
-  const json = (await res.json()) as { videos?: IfaVideo[] }
-  const v = (json.videos ?? []).find((x) => x.slug === path) || (json.videos ?? [])[0]
-  if (!v?.video_url) throw new Error('kaynak yok')
-  return [{ label: 'hls', url: v.video_url }]
+  if (!res.ok) throw new Error('sayfa ' + res.status)
+  const html = await res.text()
+  const m = html.match(/https:\/\/cdn\.dmcdn-mediastream\.work\/[a-f0-9-]{36}\/playlist\.m3u8/)
+  if (!m) throw new Error('kaynak yok')
+  return [{ label: 'hls', url: m[0] }]
 }
 
 export const refererOf = () => ORIGIN + '/'

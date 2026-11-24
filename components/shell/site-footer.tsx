@@ -7,24 +7,24 @@ import type { ContentMode } from '@/lib/content-mode-shared'
 
 const COLS = [
   {
-    title: 'Keşfet',
+    title: 'KeÅŸfet',
     links: [
       { href: '/ara?sort=TRENDING_DESC', label: 'Trend animeler' },
-      { href: '/ara?sort=SCORE_DESC', label: 'En yüksek puanlılar' },
-      { href: '/takvim', label: 'Yayın takvimi' },
-      { href: '/rastgele', label: 'Rastgele öneri' },
+      { href: '/ara?sort=SCORE_DESC', label: 'En yÃ¼ksek puanlÄ±lar' },
+      { href: '/takvim', label: 'YayÄ±n takvimi' },
+      { href: '/rastgele', label: 'Rastgele Ã¶neri' },
       { href: '/korku', label: 'Korku Filmleri' },
-      { href: '/karsilastir', label: 'Karşılaştır' },
+      { href: '/karsilastir', label: 'KarÅŸÄ±laÅŸtÄ±r' },
     ],
   },
   {
-    title: 'Hesabın',
+    title: 'HesabÄ±n',
     links: [
-      { href: '/kutuphane', label: 'Kütüphanem' },
-      { href: '/atolye', label: 'Çizim Atölyesi' },
+      { href: '/kutuphane', label: 'KÃ¼tÃ¼phanem' },
+      { href: '/atolye', label: 'Ã‡izim AtÃ¶lyesi' },
       { href: '/ayarlar', label: 'Ayarlar' },
       { href: '/abonelik', label: 'Sytheris+' },
-      { href: '/hosgeldin', label: 'Tanıtım' },
+      { href: '/hosgeldin', label: 'TanÄ±tÄ±m' },
       { href: '/portfolyo', label: 'Portfolyo' },
     ],
   },
@@ -41,29 +41,29 @@ const CINE_COLS = [
   {
     title: 'Sinema',
     links: [
-      { href: '/filmler', label: 'Tüm filmler' },
-      { href: '/diziler', label: 'Tüm diziler' },
-      { href: '/diziler?sira=puan', label: 'En yüksek puanlı diziler' },
+      { href: '/filmler', label: 'TÃ¼m filmler' },
+      { href: '/diziler', label: 'TÃ¼m diziler' },
+      { href: '/diziler?sira=puan', label: 'En yÃ¼ksek puanlÄ± diziler' },
       { href: '/rastgele', label: 'Rastgele seans' },
-      { href: '/korku', label: 'Gece Sineması' },
+      { href: '/korku', label: 'Gece SinemasÄ±' },
     ],
   },
   {
-    title: 'Türler',
+    title: 'TÃ¼rler',
     links: [
       { href: '/filmler?tur=aksiyon', label: 'Aksiyon' },
       { href: '/filmler?tur=bilimkurgu', label: 'Bilim Kurgu' },
       { href: '/filmler?tur=gerilim', label: 'Gerilim' },
-      { href: '/diziler?tur=suc', label: 'Suç dizileri' },
+      { href: '/diziler?tur=suc', label: 'SuÃ§ dizileri' },
       { href: '/filmler?tur=klasik', label: 'Klasikler' },
     ],
   },
   {
     title: 'Salon',
     links: [
-      { href: '/kutuphane', label: 'Kütüphanem' },
+      { href: '/kutuphane', label: 'KÃ¼tÃ¼phanem' },
       { href: '/atolye', label: 'Galeri' },
-      { href: '/ayarlar?tab=icerik', label: 'Anime moduna dön' },
+      { href: '/ayarlar?tab=icerik', label: 'Anime moduna dÃ¶n' },
       { href: 'https://www.tvmaze.com', label: 'TVmaze', external: true },
       { href: 'https://www.apple.com/tr/apple-tv-app/', label: 'Apple TV', external: true },
     ],
@@ -72,7 +72,7 @@ const CINE_COLS = [
 
 const HENTAI_COLS = [
   {
-    title: 'Kütüphane',
+    title: 'KÃ¼tÃ¼phane',
     links: [
       { href: '/hentai', label: 'Hentailer' },
       { href: '/doujin', label: 'Doujinshi' },
@@ -81,18 +81,18 @@ const HENTAI_COLS = [
     ],
   },
   {
-    title: 'Keşif',
+    title: 'KeÅŸif',
     links: [
-      { href: '/rastgele', label: 'Rastgele öner' },
-      { href: '/kutuphane', label: 'Kütüphanem' },
-      { href: '/takvim', label: 'Yayın takvimi' },
-      { href: '/ara', label: 'Anime kataloğu' },
+      { href: '/rastgele', label: 'Rastgele Ã¶ner' },
+      { href: '/kutuphane', label: 'KÃ¼tÃ¼phanem' },
+      { href: '/takvim', label: 'YayÄ±n takvimi' },
+      { href: '/ara', label: 'Anime kataloÄŸu' },
     ],
   },
   {
     title: 'Modlar',
     links: [
-      { href: '/ayarlar?tab=icerik', label: 'Mod seç' },
+      { href: '/ayarlar?tab=icerik', label: 'Mod seÃ§' },
       { href: '/filmler', label: 'Sinema modu' },
       { href: '/manga', label: 'Manga' },
       { href: 'https://hanime.tv', label: 'hanime.tv', external: true },
@@ -108,6 +108,7 @@ function FooterBottom({ note }: { note: string }) {
       <div className="flex flex-col gap-5 py-7 sm:flex-row sm:items-center sm:justify-between">
         <FooterThemeLine />
         <div className="flex flex-wrap items-center gap-2">
+          <Link href="/ses" className="flex h-9 items-center rounded-full border border-border px-3.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition hover:border-primary hover:text-foreground">Ses</Link>
           <Link href="/ayarlar" className="flex h-9 items-center rounded-full border border-border px-3.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition hover:border-primary hover:text-foreground">
             Ayarlar
           </Link>
@@ -161,24 +162,24 @@ function CinemaFooter() {
               <span className="h-px w-8 bg-primary" /> Sytheris Sinema
             </p>
             <h2 className="max-w-md text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              Işıklar söndü, <span className="accent-serif">seans başlıyor.</span>
+              IÅŸÄ±klar sÃ¶ndÃ¼, <span className="accent-serif">seans baÅŸlÄ±yor.</span>
             </h2>
             <p className="max-w-md text-pretty leading-relaxed text-muted-foreground">
-              Türkiye listelerinden filmler, dünyanın konuştuğu diziler ve gecenin kısa korkuları — hepsi tek salonda.
+              TÃ¼rkiye listelerinden filmler, dÃ¼nyanÄ±n konuÅŸtuÄŸu diziler ve gecenin kÄ±sa korkularÄ± â€” hepsi tek salonda.
             </p>
             <div className="cine-ticket flex w-fit items-stretch rounded-lg font-mono text-[10px] uppercase tracking-[0.2em]" style={{ '--stub': 'calc(100% - 5rem)' } as React.CSSProperties}>
               <span className="flex flex-col justify-center gap-1 px-4 py-2.5">
                 <span className="text-foreground/50">Salon</span>
-                <span className="text-foreground/90">Sytheris · 01</span>
+                <span className="text-foreground/90">Sytheris Â· 01</span>
               </span>
               <span className="my-2 w-px bg-foreground/15" aria-hidden="true" />
               <span className="flex flex-col justify-center gap-1 px-4 py-2.5">
-                <span className="text-foreground/50">Sıra</span>
-                <span className="text-foreground/90">Ön sıra</span>
+                <span className="text-foreground/50">SÄ±ra</span>
+                <span className="text-foreground/90">Ã–n sÄ±ra</span>
               </span>
               <span className="my-1 border-l border-dashed border-foreground/25" aria-hidden="true" />
               <span className="flex w-20 flex-col items-center justify-center gap-1 py-2.5 text-ink">
-                <span className="text-foreground/50">Yıl</span>
+                <span className="text-foreground/50">YÄ±l</span>
                 <span className="text-sm font-semibold tracking-[0.1em]">{new Date().getFullYear()}</span>
               </span>
             </div>
@@ -187,13 +188,13 @@ function CinemaFooter() {
         </div>
 
         <div className="relative mt-16 select-none" aria-hidden="true">
-          <p className="text-center text-[20vw] font-bold leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_color-mix(in_oklch,var(--primary)_55%,transparent)] lg:text-[14rem]">SİNEMA</p>
+          <p className="text-center text-[20vw] font-bold leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_color-mix(in_oklch,var(--primary)_55%,transparent)] lg:text-[14rem]">SÄ°NEMA</p>
           <span className="cine-bulbs absolute inset-x-[8%] -bottom-3 h-3" />
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
-          <p>Film verileri Apple iTunes, dizi verileri TVmaze üzerinden canlı gelir.</p>
-          <p>© {new Date().getFullYear()} Sytheris Sinema. Tüm hakları saklıdır.</p>
+          <p>Film verileri Apple iTunes, dizi verileri TVmaze Ã¼zerinden canlÄ± gelir.</p>
+          <p>Â© {new Date().getFullYear()} Sytheris Sinema. TÃ¼m haklarÄ± saklÄ±dÄ±r.</p>
         </div>
       </div>
     </footer>
@@ -213,14 +214,14 @@ function HentaiFooter() {
           <div className="flex flex-col gap-5">
             <p className="label-mono flex items-center gap-2.5 text-muted-foreground">
               <span className="size-1.5 rounded-full bg-primary" />
-              Hentai arşivi
+              Hentai arÅŸivi
               <span className="rounded-sm border border-border px-1.5 py-0.5 text-[10px] tracking-[0.14em] text-muted-foreground">18+</span>
             </p>
             <h2 className="max-w-md text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              Işıklar kısık, <span className="accent-serif">sekmeler kapalı.</span>
+              IÅŸÄ±klar kÄ±sÄ±k, <span className="accent-serif">sekmeler kapalÄ±.</span>
             </h2>
             <p className="max-w-md text-pretty leading-relaxed text-muted-foreground">
-              Hentai arşivi, doujinshi rafı, pornolar ve Rule34 galerisi tek yerde; hepsi gömülü oynatıcıyla. Veriler hanime.tv, nhentai, Pornhub, XVideos ve rule34 üzerinden canlı gelir.
+              Hentai arÅŸivi, doujinshi rafÄ±, pornolar ve Rule34 galerisi tek yerde; hepsi gÃ¶mÃ¼lÃ¼ oynatÄ±cÄ±yla. Veriler hanime.tv, nhentai, Pornhub, XVideos ve rule34 Ã¼zerinden canlÄ± gelir.
             </p>
             <div className="flex flex-wrap gap-2">
               {['Hentai', 'Doujinshi', 'Porno', 'Rule34'].map((t) => (
@@ -241,7 +242,7 @@ function HentaiFooter() {
 
         <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <FooterThemeLine />
-          <p>© {new Date().getFullYear()} Sytheris. 18+ içerik. Tüm hakları saklıdır.</p>
+          <p>Â© {new Date().getFullYear()} Sytheris. 18+ iÃ§erik. TÃ¼m haklarÄ± saklÄ±dÄ±r.</p>
         </div>
       </div>
     </footer>
@@ -258,12 +259,12 @@ export function SiteFooter({ mode = 'anime' }: { mode?: ContentMode }) {
           <div className="flex items-start gap-5">
             <Mascot className="hidden size-28 shrink-0 sm:block" pose="bust" />
             <div className="flex flex-col gap-5">
-              <p className="label-mono text-muted-foreground">Anime keşif platformu</p>
+              <p className="label-mono text-muted-foreground">Anime keÅŸif platformu</p>
               <h2 className="max-w-md text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
                 Bir sonraki favori animen <span className="accent-serif">burada.</span>
               </h2>
               <p className="max-w-md text-pretty leading-relaxed text-muted-foreground">
-                Sytheris; trend listeleri, fragmanlar, karakterler ve kişisel kütüphanenle anime keşfini tek bir yerde toplar. Veriler AniList üzerinden canlı gelir.
+                Sytheris; trend listeleri, fragmanlar, karakterler ve kiÅŸisel kÃ¼tÃ¼phanenle anime keÅŸfini tek bir yerde toplar. Veriler AniList Ã¼zerinden canlÄ± gelir.
               </p>
             </div>
           </div>
@@ -278,7 +279,7 @@ export function SiteFooter({ mode = 'anime' }: { mode?: ContentMode }) {
 
         <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <FooterThemeLine />
-          <p>© {new Date().getFullYear()} Sytheris. Anime verileri AniList&apos;e aittir. Tüm hakları saklıdır.</p>
+          <p>Â© {new Date().getFullYear()} Sytheris. Anime verileri AniList&apos;e aittir. TÃ¼m haklarÄ± saklÄ±dÄ±r.</p>
         </div>
       </div>
     </footer>
