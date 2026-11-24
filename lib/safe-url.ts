@@ -68,6 +68,7 @@ const PROXY_HOSTS = [
   'jwpcdn.com',
   'b-cdn.net',
   'bunnycdn.com',
+  'dmcdn-mediastream.work',
   'hanime.tv',
   'hanime-cdn.com',
   'htv-warrior-of-light.com',
