@@ -14,6 +14,8 @@ import { FilmHome } from '@/components/film/film-home'
 import { ModeCrossover } from '@/components/home/mode-crossover'
 import { SyraSpotlight } from '@/components/home/syra-spotlight'
 import { HentaiHome } from '@/components/hentai/hentai-home'
+import { AssaultHome } from '@/components/assault/assault-home'
+import { FashionHome } from '@/components/fashion/fashion-home'
 
 export default async function HomePage() {
   const mode = await getContentMode()
@@ -27,6 +29,8 @@ export default async function HomePage() {
       </>
     )
   }
+  if (mode === 'assault') return <AssaultHome />
+  if (mode === 'fashion') return <FashionHome />
   if (mode === 'film') {
     return (
       <>

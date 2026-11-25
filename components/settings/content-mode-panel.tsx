@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { motion } from 'motion/react'
 import { useState, useTransition } from 'react'
-import { Check, Clapperboard, Flame, Loader2, Sparkles } from 'lucide-react'
+import { Check, Clapperboard, Flame, Loader2, Radar, Shirt, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { setContentMode } from '@/app/actions/content-mode'
 import type { ContentMode } from '@/lib/content-mode-shared'
@@ -55,14 +55,24 @@ export function ContentModePanel({ mode }: { mode: ContentMode }) {
         toast.error('Mod değiştirilemedi, tekrar dene.')
         return
       }
-      toast.success(next === 'hentai' ? 'Hentai modu acik' : next === 'film' ? 'Sinema modu açık — ana sayfa filmlerle yenilendi' : 'Anime moduna dönüldü')
+      toast.success(
+        next === 'hentai'
+          ? 'Hentai modu acik'
+          : next === 'film'
+            ? 'Sinema modu acik — ana sayfa filmlerle yenilendi'
+            : next === 'assault'
+              ? 'Saldiri modu acik'
+              : next === 'fashion'
+                ? 'Moda modu acik — sayfa acik temaya gecti'
+                : 'Anime moduna donuldu',
+      )
       router.refresh()
     })
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="radiogroup" aria-label="İçerik modu" className="grid gap-4 md:grid-cols-3">
+      <div role="radiogroup" aria-label="İçerik modu" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {OPTIONS.map((o) => {
           const on = current === o.id
           return (

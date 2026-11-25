@@ -133,3 +133,36 @@
     radial-gradient(ellipse 70% 120% at 12% 0%, color-mix(in oklch, var(--primary) 20%, transparent), transparent 60%),
     linear-gradient(to bottom, oklch(0.13 0.02 var(--hue) / 0.7), var(--background));
 }
+/* Attack mode: vermilion, sharp, terminal-adjacent. */
+.mode-assault {
+  --hue: 15;
+  --chroma: 0.21;
+  --primary: oklch(0.66 0.21 30);
+  --primary-foreground: oklch(0.99 0.01 30);
+  --ink-light: oklch(0.56 0.2 30);
+  --ink-dark: oklch(0.76 0.17 35);
+}
+
+/* Fashion mode: the only light skin. Pages using it must not carry `dark`. */
+.mode-fashion {
+  color-scheme: light;
+  --hue: 40;
+  --chroma: 0.05;
+  --primary: oklch(0.28 0.02 40);
+  --primary-foreground: oklch(0.97 0.01 80);
+  --ink-light: oklch(0.3 0.02 40);
+  --ink-dark: oklch(0.88 0.02 80);
+  --background: oklch(0.966 0.012 82);
+  --foreground: oklch(0.19 0.012 40);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --muted: oklch(0.932 0.01 82);
+  --muted-foreground: oklch(0.47 0.014 45);
+  --accent: oklch(0.9 0.028 82);
+  --border: oklch(0.19 0.012 40 / 0.14);
+  --input: oklch(0.19 0.012 40 / 0.2);
+  --scrim: oklch(0.19 0.012 40);
+  --on-scrim: oklch(0.98 0.01 82);
+}
