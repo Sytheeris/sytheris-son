@@ -14,8 +14,8 @@ const OPTIONS: { id: ContentMode; title: string; accent: string; body: string; p
     id: 'anime',
     title: 'Anime',
     accent: 'modu',
-    body: 'Sytheris’in kalbi. AniList’ten canlı gelen katalog, sezonlar, karakterler ve seslendirmenler.',
-    points: ['Türkiye Top 10 ve sezon listeleri', 'Bölüm izleme, kütüphane, takvim', 'Manga okuyucu ve karakter dosyaları'],
+    body: 'Sytheris in kalbi. AniList ten canli gelen katalog, sezonlar, karakterler ve seslendirmenler.',
+    points: ['Turkiye Top 10 ve sezon listeleri', 'Bolum izleme, kutuphane, takvim', 'Manga okuyucu ve karakter dosyalari'],
     image: '/modes/anime.webp',
     icon: Sparkles,
   },
@@ -23,8 +23,8 @@ const OPTIONS: { id: ContentMode; title: string; accent: string; body: string; p
     id: 'film',
     title: 'Sinema',
     accent: 'modu',
-    body: 'Anime olmayan, canlı çekim filmler. Ana sayfa ve menü bir sinema salonuna dönüşür.',
-    points: ['Türkiye listelerinden haftanın filmleri', 'Resmî fragmanlar ve Türkçe özetler', 'Tür seansları: aksiyondan klasiklere'],
+    body: 'Anime olmayan, canli cekim filmler. Ana sayfa ve menu bir sinema salonuna donusur.',
+    points: ['Turkiye listelerinden haftanin filmleri', 'Resmi fragmanlar ve Turkce ozetler', 'Tur seanslari: aksiyondan klasiklere'],
     image: '/modes/cinema.webp',
     icon: Clapperboard,
   },
@@ -37,7 +37,41 @@ const OPTIONS: { id: ContentMode; title: string; accent: string; body: string; p
     image: '/modes/hentai.webp',
     icon: Flame,
   },
+  {
+    id: 'assault',
+    title: 'Saldiri',
+    accent: 'modu',
+    body: 'Kisi cozme, arac dizini ve baslik testi. Ana sayfa bir terminale doner.',
+    points: ['Kullanici adi, e-posta, telefon, fotograf ile iz', 'Baslik, TLS ve CSP notlandirma', 'Arac dizini ve kurulum komutlari'],
+    image: '/modes/saldiri.webp',
+    icon: Radar,
+  },
+  {
+    id: 'fashion',
+    title: 'Moda',
+    accent: 'modu',
+    body: 'Lookbook, stil ve parca dokumu. Sitenin tek acik temali modu.',
+    points: ['Editoryal lookbook izgarasi', 'Parca dokumu ve benzer parcalar', 'Marka sayfalari'],
+    image: '/modes/moda.webp',
+    icon: Shirt,
+  },
 ]
+
+const BADGE: Record<ContentMode, string> = {
+  anime: 'Varsayilan',
+  film: 'Yeni',
+  hentai: '18+',
+  assault: 'Yeni',
+  fashion: 'Yeni',
+}
+
+const DONE: Record<ContentMode, string> = {
+  anime: 'Anime moduna donuldu',
+  film: 'Sinema modu acik — ana sayfa filmlerle yenilendi',
+  hentai: 'Hentai modu acik',
+  assault: 'Saldiri modu acik',
+  fashion: 'Moda modu acik — sayfa acik temaya gecti',
+}
 
 export function ContentModePanel({ mode }: { mode: ContentMode }) {
   const router = useRouter()
@@ -52,27 +86,17 @@ export function ContentModePanel({ mode }: { mode: ContentMode }) {
       const res = await setContentMode(next).catch(() => null)
       if (!res?.ok) {
         setCurrent(prev)
-        toast.error('Mod değiştirilemedi, tekrar dene.')
+        toast.error('Mod degistirilemedi, tekrar dene.')
         return
       }
-      toast.success(
-        next === 'hentai'
-          ? 'Hentai modu acik'
-          : next === 'film'
-            ? 'Sinema modu acik — ana sayfa filmlerle yenilendi'
-            : next === 'assault'
-              ? 'Saldiri modu acik'
-              : next === 'fashion'
-                ? 'Moda modu acik — sayfa acik temaya gecti'
-                : 'Anime moduna donuldu',
-      )
+      toast.success(DONE[next])
       router.refresh()
     })
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="radiogroup" aria-label="İçerik modu" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div role="radiogroup" aria-label="Icerik modu" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {OPTIONS.map((o) => {
           const on = current === o.id
           return (
@@ -92,7 +116,7 @@ export function ContentModePanel({ mode }: { mode: ContentMode }) {
                 <img src={o.image || '/placeholder.svg'} alt="" className={cn('absolute inset-0 size-full object-cover transition duration-1000 group-hover:scale-105', !on && 'grayscale-[0.6]')} onError={(e) => { e.currentTarget.style.opacity = '0' }} />
                 <span className="absolute inset-0 bg-gradient-to-t from-scrim via-scrim/30 to-transparent" />
                 <span className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-scrim/60 px-3 py-1.5 text-xs font-medium text-on-scrim backdrop-blur">
-                  <o.icon className="size-3.5" /> {o.id === 'anime' ? 'Varsayılan' : o.id === 'hentai' ? '18+' : 'Yeni'}
+                  <o.icon className="size-3.5" /> {BADGE[o.id]}
                 </span>
                 <span className={cn('absolute right-5 top-5 grid size-8 place-items-center rounded-full border-2 transition', on ? 'border-primary bg-primary text-primary-foreground' : 'border-on-scrim/50 bg-scrim/40 text-transparent')}>
                   {pending && on ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" strokeWidth={3} />}
@@ -117,7 +141,7 @@ export function ContentModePanel({ mode }: { mode: ContentMode }) {
           )
         })}
       </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">Tercih bu tarayıcıda saklanır. Listelerin, favorilerin ve yorumların iki modda da korunur; yalnızca keşfettiğin katalog değişir.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">Tercih bu tarayicida saklanir. Listelerin, favorilerin ve yorumlarin butun modlarda korunur; yalnizca kesfettigin katalog degisir.</p>
     </div>
   )
 }
