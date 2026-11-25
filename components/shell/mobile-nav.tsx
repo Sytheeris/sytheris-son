@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion } from 'motion/react'
-import { CalendarDays, Clapperboard, Compass, Dices, Home, LibraryBig, Search, Tv, BookOpen, Flame, Images, Video } from 'lucide-react'
+import { CalendarDays, Clapperboard, Compass, Dices, Home, LibraryBig, Search, Tv, BookOpen, Flame, Images, Video, Radar, Shirt, Terminal, Wrench } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ContentMode } from '@/lib/content-mode-shared'
 import { isActive } from './site-header'
@@ -33,12 +33,42 @@ const HENTAI_ITEMS = [
   { href: '/kutuphane', label: 'Kutuphane', icon: LibraryBig },
 ]
 
+const ASSAULT_ITEMS = [
+  { href: '/', label: 'Ana Sayfa', icon: Home },
+  { href: '/saldiri/iz', label: 'Iz', icon: Radar },
+  { href: '/saldiri/test', label: 'Test', icon: Terminal, center: true },
+  { href: '/saldiri/arac', label: 'Araclar', icon: Wrench },
+  { href: '/saldiri/kayit', label: 'Kayit', icon: LibraryBig },
+]
+
+const FASHION_ITEMS = [
+  { href: '/', label: 'Ana Sayfa', icon: Home },
+  { href: '/moda', label: 'Lookbook', icon: Shirt },
+  { href: '/cosplay', label: 'Cosplay', icon: Images, center: true },
+  { href: '/moda/marka', label: 'Marka', icon: Search },
+  { href: '/galeri', label: 'Galeri', icon: Video },
+]
+
+const MODE_ITEMS: Record<ContentMode, typeof ITEMS> = {
+  anime: ITEMS,
+  film: FILM_ITEMS,
+  hentai: HENTAI_ITEMS,
+  assault: ASSAULT_ITEMS,
+  fashion: FASHION_ITEMS,
+}
+
+const MODE_SKIN: Partial<Record<ContentMode, string>> = {
+  hentai: 'ht-theme',
+  assault: 'mode-assault',
+  fashion: 'mode-fashion',
+}
+
 export function MobileNav({ mode = 'anime' }: { mode?: ContentMode }) {
   const pathname = usePathname()
-  const items = mode === 'film' ? FILM_ITEMS : mode === 'hentai' ? HENTAI_ITEMS : ITEMS
+  const items = MODE_ITEMS[mode] ?? ITEMS
   return (
     <nav
-      className={cn('glass fixed inset-x-3 bottom-3 z-50 rounded-[1.75rem] border border-border shadow-2xl shadow-black/20 md:hidden', mode === 'hentai' && 'ht-theme')}
+      className={cn('glass fixed inset-x-3 bottom-3 z-50 rounded-[1.75rem] border border-border shadow-2xl shadow-black/20 md:hidden', MODE_SKIN[mode])}
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label="Mobil menü"
     >

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { AiAssistant } from '@/components/ai/ai-assistant'
 import { MusicMiniPlayer } from '@/components/music/music-mini-player'
 import { MusicPanel } from '@/components/music/music-panel'
@@ -23,10 +24,11 @@ async function introArt(mode: ContentMode) {
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const mode = await getContentMode()
   const shellMode: 'anime' | 'film' = mode === 'film' ? 'film' : 'anime'
+  const modeClass = mode === 'fashion' ? 'mode-fashion' : mode === 'assault' ? 'mode-assault' : mode === 'hentai' ? 'mode-hentai' : ''
   const [settings, viewer, art] = await Promise.all([getSettings(), getViewer().catch(() => null), introArt(mode)])
 
   return (
-    <>
+    <div className={cn('min-h-screen bg-background text-foreground', modeClass)}>
       <Intro covers={art.covers} keyart={art.keyart} mode={shellMode} enabled={settings.introEnabled} />
       <AnnouncementBar text={settings.announcement} tone={settings.announcementTone} />
       <SiteHeader user={viewer?.header ?? null} mode={mode} />
@@ -39,6 +41,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <MusicMiniPlayer className="bottom-40 left-3 md:bottom-6 md:left-6" />
       <MusicPanel />
       <SecretGate />
-    </>
+    </div>
   )
 }

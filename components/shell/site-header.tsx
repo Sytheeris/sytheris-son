@@ -38,6 +38,36 @@ export const HENTAI_NAV: { href: string; label: string; plus?: boolean }[] = [
   { href: '/galeri', label: 'Rule34' },
 ]
 
+export const ASSAULT_NAV: { href: string; label: string; plus?: boolean }[] = [
+  { href: '/saldiri', label: 'Panel' },
+  { href: '/saldiri/iz', label: 'Iz' },
+  { href: '/saldiri/arac', label: 'Araclar' },
+  { href: '/saldiri/test', label: 'Baslik testi' },
+  { href: '/saldiri/kayit', label: 'Kayitlar' },
+]
+
+export const FASHION_NAV: { href: string; label: string; plus?: boolean }[] = [
+  { href: '/moda', label: 'Lookbook' },
+  { href: '/moda?koleksiyon=sokak', label: 'Sokak' },
+  { href: '/moda?koleksiyon=ic-giyim', label: 'Ic giyim' },
+  { href: '/moda/marka', label: 'Marka' },
+  { href: '/cosplay', label: 'Cosplay' },
+]
+
+const MODE_NAV: Record<ContentMode, { href: string; label: string; plus?: boolean }[]> = {
+  anime: NAV,
+  film: FILM_NAV,
+  hentai: HENTAI_NAV,
+  assault: ASSAULT_NAV,
+  fashion: FASHION_NAV,
+}
+
+const MODE_SKIN: Partial<Record<ContentMode, string>> = {
+  hentai: 'ht-theme',
+  assault: 'mode-assault',
+  fashion: 'mode-fashion',
+}
+
 export function isActive(pathname: string, href: string, search?: URLSearchParams | null) {
   const [path, query] = href.split('?')
   if (query) return pathname === path && (search?.toString() ?? '') === query
@@ -47,7 +77,7 @@ export function isActive(pathname: string, href: string, search?: URLSearchParam
 }
 
 export function SiteHeader({ user, mode = 'anime' }: { user: HeaderUser | null; mode?: ContentMode }) {
-  const items = mode === 'film' ? FILM_NAV : mode === 'hentai' ? HENTAI_NAV : NAV
+  const items = MODE_NAV[mode] ?? NAV
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -103,7 +133,7 @@ export function SiteHeader({ user, mode = 'anime' }: { user: HeaderUser | null; 
       <header
         className={cn(
           'sticky top-0 z-50 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]',
-          mode === 'hentai' && 'ht-theme', hidden && !searchOpen ? '-translate-y-[120%]' : 'translate-y-0',
+          MODE_SKIN[mode], hidden && !searchOpen ? '-translate-y-[120%]' : 'translate-y-0',
         )}
       >
         <div
