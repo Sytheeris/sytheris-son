@@ -58,14 +58,10 @@ const MODE_NAV: Record<ContentMode, { href: string; label: string; plus?: boolea
   anime: NAV,
   film: FILM_NAV,
   hentai: HENTAI_NAV,
-  assault: ASSAULT_NAV,
-  fashion: FASHION_NAV,
 }
 
 const MODE_SKIN: Partial<Record<ContentMode, string>> = {
   hentai: 'ht-theme',
-  assault: 'mode-assault',
-  fashion: 'mode-fashion',
 }
 
 export function isActive(pathname: string, href: string, search?: URLSearchParams | null) {

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { motion } from 'motion/react'
 import { useState, useTransition } from 'react'
-import { Clapperboard, Flame, Loader2, Radar, Shirt, Sparkles } from 'lucide-react'
+import { Clapperboard, Flame, Loader2, Sparkles } from 'lucide-react'
 import { setContentMode } from '@/app/actions/content-mode'
 import type { ContentMode } from '@/lib/content-mode-shared'
 import { cn } from '@/lib/utils'
@@ -12,8 +12,6 @@ const MODES: { id: ContentMode; label: string; hint: string; icon: typeof Sparkl
   { id: 'anime', label: 'Anime', hint: 'AniList kataloğu, sezonlar, karakterler', icon: Sparkles },
   { id: 'film', label: 'Sinema', hint: 'Anime olmayan filmler, resmî fragmanlar', icon: Clapperboard },
   { id: 'hentai', label: 'Hentai', hint: 'Yetiskin anime katalogu', icon: Flame },
-  { id: 'assault', label: 'Saldiri', hint: 'OSINT, arac dizini, baslik testi', icon: Radar },
-  { id: 'fashion', label: 'Moda', hint: 'Lookbook, stil, parca dokumu', icon: Shirt },
 ]
 
 /** Segmented switch between the anime and live-action catalogues. Persists in a cookie and refreshes server data. */

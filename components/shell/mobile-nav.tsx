@@ -53,14 +53,10 @@ const MODE_ITEMS: Record<ContentMode, typeof ITEMS> = {
   anime: ITEMS,
   film: FILM_ITEMS,
   hentai: HENTAI_ITEMS,
-  assault: ASSAULT_ITEMS,
-  fashion: FASHION_ITEMS,
 }
 
 const MODE_SKIN: Partial<Record<ContentMode, string>> = {
   hentai: 'ht-theme',
-  assault: 'mode-assault',
-  fashion: 'mode-fashion',
 }
 
 export function MobileNav({ mode = 'anime' }: { mode?: ContentMode }) {
