@@ -24,7 +24,7 @@ async function introArt(mode: ContentMode) {
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const mode = await getContentMode()
   const shellMode: 'anime' | 'film' = mode === 'film' ? 'film' : 'anime'
-  const modeClass = mode === 'fashion' ? 'mode-fashion' : mode === 'assault' ? 'mode-assault' : mode === 'hentai' ? 'mode-hentai' : ''
+  const modeClass = mode === 'hentai' ? 'mode-hentai' : ''
   const [settings, viewer, art] = await Promise.all([getSettings(), getViewer().catch(() => null), introArt(mode)])
 
   return (

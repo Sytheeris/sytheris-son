@@ -371,8 +371,6 @@ function HentaiFooter() {
 export function SiteFooter({ mode = 'anime' }: { mode?: ContentMode }) {
   if (mode === 'film') return <CinemaFooter />
   if (mode === 'hentai') return <HentaiFooter />
-  if (mode === 'assault') return <AssaultFooter />
-  if (mode === 'fashion') return <FashionFooter />
   return (
     <footer className="relative mt-24 overflow-hidden border-t border-border bg-card">
       <div className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-16 sm:px-6 md:pb-10 lg:px-10">

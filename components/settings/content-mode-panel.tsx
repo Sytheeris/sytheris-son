@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { motion } from 'motion/react'
 import { useState, useTransition } from 'react'
-import { Check, Clapperboard, Flame, Loader2, Radar, Shirt, Sparkles } from 'lucide-react'
+import { Check, Clapperboard, Flame, Loader2, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { setContentMode } from '@/app/actions/content-mode'
 import type { ContentMode } from '@/lib/content-mode-shared'
@@ -37,40 +37,18 @@ const OPTIONS: { id: ContentMode; title: string; accent: string; body: string; p
     image: '/modes/hentai.webp',
     icon: Flame,
   },
-  {
-    id: 'assault',
-    title: 'Saldiri',
-    accent: 'modu',
-    body: 'Kisi cozme, arac dizini ve baslik testi. Ana sayfa bir terminale doner.',
-    points: ['Kullanici adi, e-posta, telefon, fotograf ile iz', 'Baslik, TLS ve CSP notlandirma', 'Arac dizini ve kurulum komutlari'],
-    image: '/modes/saldiri.webp',
-    icon: Radar,
-  },
-  {
-    id: 'fashion',
-    title: 'Moda',
-    accent: 'modu',
-    body: 'Lookbook, stil ve parca dokumu. Sitenin tek acik temali modu.',
-    points: ['Editoryal lookbook izgarasi', 'Parca dokumu ve benzer parcalar', 'Marka sayfalari'],
-    image: '/modes/moda.webp',
-    icon: Shirt,
-  },
-]
+    ]
 
 const BADGE: Record<ContentMode, string> = {
   anime: 'Varsayilan',
   film: 'Yeni',
   hentai: '18+',
-  assault: 'Yeni',
-  fashion: 'Yeni',
 }
 
 const DONE: Record<ContentMode, string> = {
   anime: 'Anime moduna donuldu',
   film: 'Sinema modu acik — ana sayfa filmlerle yenilendi',
   hentai: 'Hentai modu acik',
-  assault: 'Saldiri modu acik',
-  fashion: 'Moda modu acik — sayfa acik temaya gecti',
 }
 
 export function ContentModePanel({ mode }: { mode: ContentMode }) {
