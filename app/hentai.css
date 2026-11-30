@@ -134,16 +134,7 @@
     linear-gradient(to bottom, oklch(0.13 0.02 var(--hue) / 0.7), var(--background));
 }
 /* Attack mode: vermilion, sharp, terminal-adjacent. */
-.mode-assault {
-  --hue: 15;
-  --chroma: 0.21;
-  --primary: oklch(0.66 0.21 30);
-  --primary-foreground: oklch(0.99 0.01 30);
-  --ink-light: oklch(0.56 0.2 30);
-  --ink-dark: oklch(0.76 0.17 35);
-}
 
-/* Fashion mode: the only light skin. Pages using it must not carry `dark`. */
 .mode-fashion {
   color-scheme: light;
   --hue: 40;

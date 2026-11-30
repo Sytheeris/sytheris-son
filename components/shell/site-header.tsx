@@ -38,22 +38,6 @@ export const HENTAI_NAV: { href: string; label: string; plus?: boolean }[] = [
   { href: '/galeri', label: 'Rule34' },
 ]
 
-export const ASSAULT_NAV: { href: string; label: string; plus?: boolean }[] = [
-  { href: '/saldiri', label: 'Panel' },
-  { href: '/saldiri/iz', label: 'Iz' },
-  { href: '/saldiri/arac', label: 'Araclar' },
-  { href: '/saldiri/test', label: 'Baslik testi' },
-  { href: '/saldiri/kayit', label: 'Kayitlar' },
-]
-
-export const FASHION_NAV: { href: string; label: string; plus?: boolean }[] = [
-  { href: '/moda', label: 'Lookbook' },
-  { href: '/moda?koleksiyon=sokak', label: 'Sokak' },
-  { href: '/moda?koleksiyon=ic-giyim', label: 'Ic giyim' },
-  { href: '/moda/marka', label: 'Marka' },
-  { href: '/cosplay', label: 'Cosplay' },
-]
-
 const MODE_NAV: Record<ContentMode, { href: string; label: string; plus?: boolean }[]> = {
   anime: NAV,
   film: FILM_NAV,

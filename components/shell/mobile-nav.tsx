@@ -33,22 +33,6 @@ const HENTAI_ITEMS = [
   { href: '/kutuphane', label: 'Kutuphane', icon: LibraryBig },
 ]
 
-const ASSAULT_ITEMS = [
-  { href: '/', label: 'Ana Sayfa', icon: Home },
-  { href: '/saldiri/iz', label: 'Iz', icon: Radar },
-  { href: '/saldiri/test', label: 'Test', icon: Terminal, center: true },
-  { href: '/saldiri/arac', label: 'Araclar', icon: Wrench },
-  { href: '/saldiri/kayit', label: 'Kayit', icon: LibraryBig },
-]
-
-const FASHION_ITEMS = [
-  { href: '/', label: 'Ana Sayfa', icon: Home },
-  { href: '/moda', label: 'Lookbook', icon: Shirt },
-  { href: '/cosplay', label: 'Cosplay', icon: Images, center: true },
-  { href: '/moda/marka', label: 'Marka', icon: Search },
-  { href: '/galeri', label: 'Galeri', icon: Video },
-]
-
 const MODE_ITEMS: Record<ContentMode, typeof ITEMS> = {
   anime: ITEMS,
   film: FILM_ITEMS,
