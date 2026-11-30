@@ -1,18 +1,4 @@
 /** Every source file the hidden /indir page packs into the ZIP; bundled next to its functions on Vercel. */
-const ARCHIVE_FILES = [
-  './app/**/*',
-  './components/**/*',
-  './lib/**/*',
-  './hooks/**/*',
-  './public/**/*',
-  './*.mjs',
-  './*.ts',
-  './*.json',
-  './*.yaml',
-  './*.md',
-  './.gitignore',
-  './.vercelignore',
-]
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -37,10 +23,6 @@ const nextConfig = {
     'utf-8-validate',
     '@consumet/extensions',
   ],
-  outputFileTracingIncludes: {
-    '/api/indir': ARCHIVE_FILES,
-    '/indir': ARCHIVE_FILES,
-  },
   async redirects() {
     return [
       { source: '/admin', destination: '/', permanent: false },
