@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Site-wide access gate. Runs in the proxy (Web Crypto only, no Node APIs) and in the gate action.
  * The signing secret is derived from the access key itself, so rotating SITE_ACCESS_KEY instantly
  * revokes every issued pass.
@@ -11,7 +11,7 @@ export const gateCookieName = () => (process.env.NODE_ENV === 'production' ? '__
 export const GATE_PATH = '/kapi'
 
 /** Paths that must stay reachable without a pass: the gate itself, the hidden download page and PWA files. */
-const OPEN_PREFIXES = ['/kapi', '/api/gate', '/api/csp-report', '/api/h', '/api/porn', '/api/t', '/api/proxy', '/api/manga', '/robots.txt', '/manifest.json', '/sw.js', '/icon', '/apple-icon', '/favicon', '/placeholder']
+const OPEN_PREFIXES = ['/kapi', '/api/gate', '/api/csp-report', '/api/h', '/api/porn', '/api/t', '/api/proxy', '/api/manga', '/api/sy-core', '/robots.txt', '/manifest.json', '/sw.js', '/icon', '/apple-icon', '/favicon', '/placeholder']
 
 export function isOpenPath(pathname: string) {
   return OPEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`) || pathname.startsWith(`${p}.`) || pathname.startsWith(`${p}-`))
