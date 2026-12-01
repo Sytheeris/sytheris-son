@@ -1,5 +1,6 @@
 import { getSettings, logEvent } from '@/lib/site'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
+import { grokStream } from './grok'
 
 export const maxDuration = 60
 
@@ -108,7 +109,7 @@ export async function POST(request: Request) {
   const settings = await getSettings()
   if (!settings.aiEnabled) return new Response('Yapay zekâ asistanı yönetici tarafından kapatıldı.', { status: 503 })
 
-  let body: { messages?: Msg[]; provider?: 'auto' | 'gemini' | 'ollama' }
+  let body: { messages?: Msg[]; provider?: 'auto' | 'grok' | 'gemini' | 'ollama' }
   try {
     body = await request.json()
   } catch {
@@ -120,11 +121,17 @@ export async function POST(request: Request) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }))
   if (!messages.length) return new Response('Mesaj yok', { status: 400 })
 
-  const order: ('gemini' | 'ollama')[] = body.provider === 'ollama' ? ['ollama', 'gemini'] : ['gemini', 'ollama']
+  const order: ('grok' | 'gemini' | 'ollama')[] =
+    body.provider === 'ollama' ? ['ollama', 'grok', 'gemini']
+    : body.provider === 'gemini' ? ['gemini', 'grok', 'ollama']
+    : ['grok', 'gemini', 'ollama']
   const errors: string[] = []
   for (const p of order) {
     try {
-      const stream = p === 'gemini' ? await geminiStream(messages) : await ollamaStream(messages)
+      const stream =
+        p === 'grok' ? await grokStream(messages, SYSTEM_PROMPT)
+        : p === 'gemini' ? await geminiStream(messages)
+        : await ollamaStream(messages)
       return new Response(stream, {
         headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-AI-Provider': p },
       })

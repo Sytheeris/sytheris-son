@@ -12,6 +12,8 @@ const ALLOWED = [
   /^([a-z0-9-]+\.)*eporner\.com$/,
   /^([a-z0-9-]+\.)*eporner-cdn\.com$/,
   /^([a-z0-9-]+\.)*hanime-cdn\.com$/,
+
+  /^([a-z0-9-]+\.)*tranimeizle\.[a-z]+$/,
 ]
 const allowedUrl = (t) => {
   try {
@@ -415,11 +417,12 @@ async function handle(req) {
 
       fwd.set('accept-encoding', 'identity')
       const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await req.arrayBuffer()
-      const up = await fetch(target, { method: req.method, headers: fwd, body, redirect: 'follow' })
+      const mode = url.searchParams.get('r') === 'manual' ? 'manual' : 'follow'
+      const up = await fetch(target, { method: req.method, headers: fwd, body, redirect: mode })
 
       const out = new Headers(cors)
       out.set('access-control-expose-headers', 'x-token')
-      for (const k of ['content-type','x-token','content-length','content-range','accept-ranges']) {
+      for (const k of ['content-type','x-token','location','content-length','content-range','accept-ranges']) {
         const v = up.headers.get(k)
         if (v) out.set(k, v)
       }

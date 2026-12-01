@@ -94,6 +94,7 @@ const RULES: Array<[RegExp, LimitRule]> = [
   [/^\/api\/(porn\/thumb|manga\/img|r34\/file|kapak|proxy|medya|fullbody\/img|korku\/still|gifs)/, { name: 'img', max: 900, window: 60000 }],
   [/^\/api\/(stream|torrents|h\/sources|porn\/sources)/, { name: 'feed', max: 150, window: 60000 }],
   [/^\/api\/(search|synopsis|music\/search|film|anime|manga|r34|h\/health)/, { name: 'query', max: 90, window: 60000 }],
+  [/^\/api\/t\//, { name: 'tranime', max: 120, window: 60000 }],
   [/^\/api\/ai/, { name: 'ai', max: 30, window: 60000 }],
   [/^\/api\/auth\//, { name: 'auth', max: 15, window: 300000 }],
   [/^\/api\/(upload|subtitle\/upload)/, { name: 'upload', max: 25, window: 60000 }],

@@ -10,6 +10,8 @@ import { formatTr, fuzzyDate, pickTitle, relationTr, seasonTr, statusTr, stripHt
 import { statusOf } from '@/lib/library'
 import { listEpisodes } from '@/lib/site'
 import { aniEpisodes } from '@/lib/anime-source'
+import { resolveEpisode } from '@/lib/tranimeizle/resolve'
+import { turkishTitles } from '@/lib/episode-titles'
 import { getViewer } from '@/lib/viewer'
 import { AnimeCard } from '@/components/anime/anime-card'
 import { DetailBackdrop } from '@/components/anime/detail-backdrop'
@@ -81,7 +83,15 @@ export default async function AnimePage({ params }: Props) {
     ['Diğer adlar', media.synonyms?.slice(0, 2).join(', ')],
   ]
 
-  const episodeList = episodes.length ? episodes : await aniEpisodes(animeId, (media as { episodes?: number | null } | null)?.episodes ?? 0)
+  const totalEp = (media as { episodes?: number | null } | null)?.episodes ?? 0
+  const titlesForResolve = [media.title?.english, media.title?.romaji, media.title?.native, media.title?.userPreferred].filter((v): v is string => Boolean(v))
+  const resolved = titlesForResolve.length ? await resolveEpisode('a' + animeId, titlesForResolve, 1, totalEp).catch(() => null) : null
+  const trTitles = resolved || episodes.length || totalEp ? await turkishTitles(animeId, Math.max(totalEp, resolved?.episodes.length ?? 0)).catch(() => ({} as Record<number, string>)) : {}
+  const episodeList = resolved
+    ? resolved.episodes.map((e) => ({ id: 'a' + animeId + '-e' + e.number, number: e.number, title: trTitles[e.number] || e.label, thumbnail: null as string | null }))
+    : episodes.length
+      ? episodes.map((e) => ({ id: e.id, number: e.number, title: trTitles[e.number] || e.title, thumbnail: e.thumbnail ?? null }))
+      : (await aniEpisodes(animeId, totalEp)).map((e) => ({ id: e.id, number: e.number, title: trTitles[e.number] || e.title, thumbnail: e.thumbnail }))
 
   const sections = [
     { id: 'genel', label: 'Genel bakış' },
@@ -101,7 +111,7 @@ export default async function AnimePage({ params }: Props) {
         <DetailBackdrop media={media} />
         <DetailHero
           media={media}
-          firstEpisode={episodes[0]?.number ?? null}
+          firstEpisode={episodeList[0]?.number ?? null}
           actions={
             <>
               {trailerId && <TrailerButton videoId={trailerId} title={title} poster={media.bannerImage} />}
@@ -176,7 +186,7 @@ export default async function AnimePage({ params }: Props) {
           </aside>
         </section>
 
-        {(episodes.length > 0 || ((media as { episodes?: number | null } | null)?.episodes ?? 0) > 0) && (
+        {episodeList.length > 0 && (
           <section id="bolumler" className="flex scroll-mt-36 flex-col gap-6">
             <SectionHeading eyebrow="Sytheris oynatıcı" title="Bölümler" accent="izle" description="Türkçe altyazılı bölümler doğrudan sitede." />
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

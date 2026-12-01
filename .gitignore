@@ -17,3 +17,10 @@ node_modules
 .vercel
 .env*
 tsconfig.tsbuildinfo
+
+# yerel dokum dosyalari
+parca-*.txt
+*dokum*.txt
+*hatalari*.txt
+*.log
+tr-*.html

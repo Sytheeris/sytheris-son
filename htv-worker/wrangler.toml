@@ -11,3 +11,8 @@ RELAY_SECRET = "YBUsZNj6K0R036hrMetBYgL6ZakWrUtL"
 REDDIT_ID = ""
 REDDIT_SECRET = ""
 LIMIT_SECRET = "YBUsZNj6K0R036hrMetBYgL6ZakWrUtL"
+[placement]
+mode = "smart"
+
+[placement]
+mode = "smart"
