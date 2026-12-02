@@ -6,30 +6,23 @@ import { AnnouncementBar } from '@/components/shell/announcement-bar'
 import { Intro } from '@/components/shell/intro'
 import { MobileNav } from '@/components/shell/mobile-nav'
 import { SecretGate } from '@/components/shell/secret-gate'
+import { SiteBackdrop } from '@/components/shell/site-backdrop'
 import { SiteFooter } from '@/components/shell/site-footer'
 import { SiteHeader } from '@/components/shell/site-header'
 import { getIntroCovers } from '@/lib/anilist'
 import { getSettings } from '@/lib/site'
 import { getViewer } from '@/lib/viewer'
 import { getContentMode } from '@/lib/content-mode'
-import type { ContentMode } from '@/lib/content-mode-shared'
-import { getTopFilms } from '@/lib/films'
-
-async function introArt(mode: ContentMode) {
-  if (mode !== 'film') return { covers: await getIntroCovers(), keyart: '/intro/keyart.webp' }
-  const films = (await getTopFilms(30)).filter((f) => f.poster)
-  return { covers: films.slice(1, 8).map((f) => f.poster), keyart: films[0]?.posterLg ?? '/intro/keyart.webp' }
-}
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const mode = await getContentMode()
-  const shellMode: 'anime' | 'film' = mode === 'film' ? 'film' : 'anime'
   const modeClass = mode === 'hentai' ? 'mode-hentai' : ''
-  const [settings, viewer, art] = await Promise.all([getSettings(), getViewer().catch(() => null), introArt(mode)])
+  const [settings, viewer, covers] = await Promise.all([getSettings(), getViewer().catch(() => null), getIntroCovers()])
 
   return (
-    <div className={cn('min-h-screen bg-background text-foreground', modeClass)}>
-      <Intro covers={art.covers} keyart={art.keyart} mode={shellMode} enabled={settings.introEnabled} />
+    <div className={cn('sy-glass-shell relative isolate min-h-screen pb-28 text-foreground md:pb-0', modeClass)}>
+      <SiteBackdrop covers={covers} />
+      <Intro covers={covers} keyart="/intro/keyart.webp" enabled={settings.introEnabled} />
       <AnnouncementBar text={settings.announcement} tone={settings.announcementTone} />
       <SiteHeader user={viewer?.header ?? null} mode={mode} />
       <main id="main" className="min-h-[70dvh]">

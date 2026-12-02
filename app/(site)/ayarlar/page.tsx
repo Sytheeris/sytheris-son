@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: 'Ayarlar' }
 
 const WRAP = 'mx-auto flex w-full max-w-[1240px] flex-col px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-10'
 
-const ICERIK: SettingsTab = { id: 'icerik', label: 'İçerik modu', hint: 'Anime ya da anime olmayan sinema', icon: 'content', group: 'Deneyim', keywords: 'film sinema mod anime değiştir' }
+const ICERIK: SettingsTab = { id: 'icerik', label: 'İçerik modu', hint: 'Anime ya da hentai kataloğu', icon: 'content', group: 'Deneyim', keywords: 'mod anime hentai değiştir' }
 const GORUNUM: SettingsTab = { id: 'gorunum', label: 'Görünüm', hint: 'Tema, renk modu ve özel tema', icon: 'appearance', group: 'Deneyim', keywords: 'renk karanlık açık koyu intro' }
 const ERISIM: SettingsTab = { id: 'erisim', label: 'Erişilebilirlik', hint: 'Yazı boyutu, hareket, odak, kısayollar', icon: 'access', group: 'Deneyim', keywords: 'animasyon klavye bağlantı puan font' }
 const OYNATMA: SettingsTab = { id: 'oynatma', label: 'Oynatma', hint: 'Fragman, hız, altyazı, veri tasarrufu', icon: 'playback', group: 'Deneyim', keywords: 'video ses özet dil' }

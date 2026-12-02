@@ -37,39 +37,6 @@ const COLS = [
   },
 ]
 
-const CINE_COLS = [
-  {
-    title: 'Sinema',
-    links: [
-      { href: '/filmler', label: 'Tüm filmler' },
-      { href: '/diziler', label: 'Tüm diziler' },
-      { href: '/diziler?sira=puan', label: 'En yüksek puanlı diziler' },
-      { href: '/rastgele', label: 'Rastgele seans' },
-      { href: '/korku', label: 'Gece Sineması' },
-    ],
-  },
-  {
-    title: 'Türler',
-    links: [
-      { href: '/filmler?tur=aksiyon', label: 'Aksiyon' },
-      { href: '/filmler?tur=bilimkurgu', label: 'Bilim Kurgu' },
-      { href: '/filmler?tur=gerilim', label: 'Gerilim' },
-      { href: '/diziler?tur=suc', label: 'Suç dizileri' },
-      { href: '/filmler?tur=klasik', label: 'Klasikler' },
-    ],
-  },
-  {
-    title: 'Salon',
-    links: [
-      { href: '/kutuphane', label: 'Kütüphanem' },
-      { href: '/atolye', label: 'Galeri' },
-      { href: '/ayarlar?tab=icerik', label: 'Anime moduna dön' },
-      { href: 'https://www.tvmaze.com', label: 'TVmaze', external: true },
-      { href: 'https://www.apple.com/tr/apple-tv-app/', label: 'Apple TV', external: true },
-    ],
-  },
-]
-
 const HENTAI_COLS = [
   {
     title: 'Kütüphane',
@@ -93,7 +60,6 @@ const HENTAI_COLS = [
     title: 'Modlar',
     links: [
       { href: '/ayarlar?tab=icerik', label: 'Mod seç' },
-      { href: '/filmler', label: 'Sinema modu' },
       { href: '/manga', label: 'Manga' },
       { href: 'https://hanime.tv', label: 'hanime.tv', external: true },
       { href: 'https://rule34.us', label: 'rule34.us', external: true },
@@ -150,56 +116,6 @@ function FooterLinks({ cols }: { cols: { title: string; links: { href: string; l
   )
 }
 
-function CinemaFooter() {
-  return (
-    <footer className="cine dark relative mt-24 overflow-hidden border-t border-border bg-scrim text-foreground">
-      <span className="cine-bulbs absolute inset-x-0 top-0 h-3" aria-hidden="true" />
-      <div className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-16 sm:px-6 md:pb-10 lg:px-10">
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
-          <div className="flex flex-col gap-6">
-            <p className="label-mono flex items-center gap-3 text-ink">
-              <span className="h-px w-8 bg-primary" /> Sytheris Sinema
-            </p>
-            <h2 className="max-w-md text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              Işıklar söndü, <span className="accent-serif">seans başlıyor.</span>
-            </h2>
-            <p className="max-w-md text-pretty leading-relaxed text-muted-foreground">
-              Türkiye listelerinden filmler, dünyanın konuştuğu diziler ve gecenin kısa korkuları — hepsi tek salonda.
-            </p>
-            <div className="cine-ticket flex w-fit items-stretch rounded-lg font-mono text-[10px] uppercase tracking-[0.2em]" style={{ '--stub': 'calc(100% - 5rem)' } as React.CSSProperties}>
-              <span className="flex flex-col justify-center gap-1 px-4 py-2.5">
-                <span className="text-foreground/50">Salon</span>
-                <span className="text-foreground/90">Sytheris · 01</span>
-              </span>
-              <span className="my-2 w-px bg-foreground/15" aria-hidden="true" />
-              <span className="flex flex-col justify-center gap-1 px-4 py-2.5">
-                <span className="text-foreground/50">Sıra</span>
-                <span className="text-foreground/90">Ön sıra</span>
-              </span>
-              <span className="my-1 border-l border-dashed border-foreground/25" aria-hidden="true" />
-              <span className="flex w-20 flex-col items-center justify-center gap-1 py-2.5 text-ink">
-                <span className="text-foreground/50">Yıl</span>
-                <span className="text-sm font-semibold tracking-[0.1em]">{new Date().getFullYear()}</span>
-              </span>
-            </div>
-          </div>
-          <FooterLinks cols={CINE_COLS} />
-        </div>
-
-        <div className="relative mt-16 select-none" aria-hidden="true">
-          <p className="text-center text-[20vw] font-bold leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_color-mix(in_oklch,var(--primary)_55%,transparent)] lg:text-[14rem]">SİNEMA</p>
-          <span className="cine-bulbs absolute inset-x-[8%] -bottom-3 h-3" />
-        </div>
-
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
-          <p>Film verileri Apple iTunes, dizi verileri TVmaze üzerinden canlı gelir.</p>
-          <p>© {new Date().getFullYear()} Sytheris Sinema. Tüm hakları saklıdır.</p>
-        </div>
-      </div>
-    </footer>
-  )
-}
-
 function HentaiFooter() {
   return (
     <footer className="ht-theme relative mt-24 overflow-hidden border-t border-border bg-card">
@@ -249,7 +165,6 @@ function HentaiFooter() {
 }
 
 export function SiteFooter({ mode = 'anime' }: { mode?: ContentMode }) {
-  if (mode === 'film') return <CinemaFooter />
   if (mode === 'hentai') return <HentaiFooter />
   return (
     <footer className="relative mt-24 overflow-hidden border-t border-border bg-card">

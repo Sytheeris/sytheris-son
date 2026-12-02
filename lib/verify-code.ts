@@ -26,12 +26,16 @@ export function maskEmail(email: string) {
 }
 
 /**
- * Creates and e-mails a code. Without a mail provider the code is returned as `devCode` outside production
- * so the flow stays testable in previews; in production `skipped` tells the caller to fall back gracefully.
+ * Creates and e-mails a code. Nobody gets a session without proving the inbox: outside production the code is
+ * echoed back as `devCode` so previews stay testable, while a production deployment without a mail provider
+ * refuses to continue instead of silently signing people in.
  */
 export async function issueCode<P>(purpose: CodePurpose, email: string, payload: P) {
   const normalized = email.trim().toLowerCase()
-  if (!mailConfigured() && process.env.NODE_ENV === 'production') return { ok: true as const, skipped: true as const, masked: maskEmail(normalized) }
+  if (!mailConfigured() && process.env.NODE_ENV === 'production') {
+    console.error('[verify-code] RESEND_API_KEY missing — e-mail sign-in is disabled until it is set')
+    return { ok: false as const, error: 'E-posta doğrulama servisi şu an kapalı. Lütfen daha sonra tekrar dene.' }
+  }
   const key = keyOf(purpose, normalized)
   const existing = await kvGet<Stored<P>>(key)
   if (existing && Date.now() - existing.sentAt < RESEND_AFTER) {

@@ -11,6 +11,7 @@ import { useTheme } from '@/components/providers/theme-provider'
 import { BrandIcon } from '@/components/ui-kit/brand-icon'
 import { ScrambleText } from '@/components/shell/scramble-text'
 import { CodeInput } from './code-input'
+import { Logo } from '@/components/brand/logo'
 
 type P = { id: 'discord' | 'google' | 'github'; label: string; configured: boolean }
 
@@ -138,9 +139,9 @@ export function LoginPanel({ providers, error, errorProvider, registrationsOpen 
       className="w-full max-w-md overflow-hidden rounded-[2rem] border border-foreground/10 bg-scrim/60 p-7 shadow-2xl backdrop-blur-2xl sm:p-9"
     >
       <div className="mb-8 flex items-center justify-between">
-        <Link href="/" className="flex flex-col leading-none" aria-label="Ana sayfa">
-          <span className="text-xl font-bold tracking-tight">SYTHERIS</span>
-          <span className="mt-1.5 flex items-center gap-2">
+        <Link href="/" className="flex flex-col gap-2 leading-none" aria-label="Ana sayfa">
+          <Logo />
+          <span className="flex items-center gap-2">
             <span className="h-px w-5 bg-primary" />
             <ScrambleText text={themeLabel} className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-primary" />
           </span>
@@ -260,7 +261,7 @@ export function LoginPanel({ providers, error, errorProvider, registrationsOpen 
               ))}
             </div>
             {mode === 'register' && (
-              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Görünen ad" aria-label="Görünen ad" autoComplete="nickname" maxLength={40} className="h-13 rounded-2xl border border-foreground/10 bg-foreground/5 px-4 outline-none transition focus:border-primary" />
+              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Görünen ad" aria-label="Görünen ad" autoComplete="nickname" minLength={2} maxLength={40} className="h-13 rounded-2xl border border-foreground/10 bg-foreground/5 px-4 outline-none transition focus:border-primary" />
             )}
             <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="E-posta" aria-label="E-posta" autoComplete="email" className="h-13 rounded-2xl border border-foreground/10 bg-foreground/5 px-4 outline-none transition focus:border-primary" />
             <div className="relative">

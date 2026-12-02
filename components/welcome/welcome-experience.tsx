@@ -11,7 +11,6 @@ import { ChapterGuide } from './film/chapter-guide'
 import { ChapterFinale } from './film/chapter-finale'
 
 export const WELCOME_HANDOFF_KEY = 'sy-from-welcome'
-const PANELS = 7
 
 function jumpTo(id: string, smooth = true) {
   const el = document.getElementById(id)
@@ -53,7 +52,7 @@ export function WelcomeExperience({ covers, name }: { covers: string[]; name: st
       } catch {}
       document.documentElement.classList.add('intro-seen')
       setLeaving(true)
-      window.setTimeout(() => router.push(href), 650)
+      window.setTimeout(() => router.push(href), 900)
     },
     [leaving, router],
   )
@@ -81,22 +80,19 @@ export function WelcomeExperience({ covers, name }: { covers: string[]; name: st
 
       <AnimatePresence>
         {leaving && (
-          <motion.div aria-hidden="true" className="fixed inset-0 z-[150] flex" initial={{ opacity: 1 }}>
-            {Array.from({ length: PANELS }, (_, i) => (
-              <motion.span
-                key={i}
-                className="h-full flex-1 border-x border-scrim/30 bg-primary"
-                initial={{ y: i % 2 ? '-101%' : '101%' }}
-                animate={{ y: '0%' }}
-                transition={{ duration: 0.55, delay: Math.abs(i - (PANELS - 1) / 2) * 0.03, ease: [0.83, 0, 0.17, 1] }}
-              />
-            ))}
+          <motion.div
+            aria-hidden="true"
+            className="fixed inset-0 z-[150] flex items-center justify-center bg-scrim"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          >
             <motion.p
               lang="en"
-              className="absolute inset-0 flex items-center justify-center text-[clamp(56px,12vw,190px)] font-black uppercase tracking-[-0.06em] text-primary-foreground"
-              initial={{ opacity: 0, scale: 1.2 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
+              className="text-[clamp(56px,12vw,190px)] font-black uppercase tracking-[-0.06em] text-on-scrim"
+              initial={{ opacity: 0, scale: 1.08, filter: 'blur(10px)' }}
+              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+              transition={{ delay: 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
               Sytheris
             </motion.p>

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { motion } from 'motion/react'
 import { useState, useTransition } from 'react'
-import { Check, Clapperboard, Flame, Loader2, Sparkles } from 'lucide-react'
+import { Check, Flame, Loader2, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { setContentMode } from '@/app/actions/content-mode'
 import type { ContentMode } from '@/lib/content-mode-shared'
@@ -20,15 +20,6 @@ const OPTIONS: { id: ContentMode; title: string; accent: string; body: string; p
     icon: Sparkles,
   },
   {
-    id: 'film',
-    title: 'Sinema',
-    accent: 'modu',
-    body: 'Anime olmayan, canli cekim filmler. Ana sayfa ve menu bir sinema salonuna donusur.',
-    points: ['Turkiye listelerinden haftanin filmleri', 'Resmi fragmanlar ve Turkce ozetler', 'Tur seanslari: aksiyondan klasiklere'],
-    image: '/modes/cinema.webp',
-    icon: Clapperboard,
-  },
-  {
     id: 'hentai',
     title: 'Hentai',
     accent: 'modu',
@@ -41,13 +32,11 @@ const OPTIONS: { id: ContentMode; title: string; accent: string; body: string; p
 
 const BADGE: Record<ContentMode, string> = {
   anime: 'Varsayilan',
-  film: 'Yeni',
   hentai: '18+',
 }
 
 const DONE: Record<ContentMode, string> = {
   anime: 'Anime moduna donuldu',
-  film: 'Sinema modu acik — ana sayfa filmlerle yenilendi',
   hentai: 'Hentai modu acik',
 }
 
@@ -74,7 +63,7 @@ export function ContentModePanel({ mode }: { mode: ContentMode }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="radiogroup" aria-label="Icerik modu" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div role="radiogroup" aria-label="Icerik modu" className="grid gap-4 md:grid-cols-2">
         {OPTIONS.map((o) => {
           const on = current === o.id
           return (

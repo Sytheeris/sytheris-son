@@ -1,5 +1,8 @@
 import { redirect } from 'next/navigation'
+import { getCurrentUser } from '@/lib/users'
 
-export default function ProfileEditRedirect() {
-  redirect('/ayarlar?tab=profil')
+/** "/profil" is the viewer's own public page; signed-out visitors go to sign-in first. */
+export default async function MyProfileRedirect() {
+  const user = await getCurrentUser()
+  redirect(user ? `/u/${encodeURIComponent(user.username)}` : '/giris')
 }

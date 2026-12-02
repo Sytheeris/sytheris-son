@@ -9,12 +9,14 @@ const PANELS = 7
 
 function Panel({ i, p, cover }: { i: number; p: MotionValue<number>; cover?: string }) {
   const start = 0.18 + (i % 2 ? 0.06 : 0) + Math.abs(i - (PANELS - 1) / 2) * 0.035
-  const y = useTransform(p, [start, Math.min(0.92, start + 0.42)], [i % 2 ? '-101%' : '101%', '0%'])
+  const end = Math.min(0.92, start + 0.42)
+  const y = useTransform(p, [start, end], [i % 2 ? '-101%' : '101%', '0%'])
+  const dim = useTransform(p, [end - 0.05, 1], [0.4, 0.08])
   return (
-    <motion.div style={{ y }} className="relative h-full flex-1 overflow-hidden border-x border-scrim/30 bg-primary">
+    <motion.div style={{ y }} className="relative h-full flex-1 overflow-hidden border-x border-on-scrim/5 bg-scrim will-change-transform">
       {cover && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={cover || '/placeholder.svg'} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-25 mix-blend-multiply grayscale" />
+        <motion.img style={{ opacity: dim }} src={cover || '/placeholder.svg'} alt="" loading="lazy" className="absolute inset-0 size-full object-cover grayscale" />
       )}
     </motion.div>
   )
@@ -79,7 +81,7 @@ export function ChapterFinale({ covers, onEnter, signedIn }: { covers: string[];
           aria-hidden="true"
           lang="en"
           style={{ opacity: logoOpacity, scale: logoScale }}
-          className="pointer-events-none absolute z-30 text-[clamp(56px,12vw,190px)] font-black uppercase leading-none tracking-[-0.06em] text-primary-foreground"
+          className="pointer-events-none absolute z-30 text-[clamp(56px,12vw,190px)] font-black uppercase leading-none tracking-[-0.06em] text-on-scrim"
         >
           Sytheris
         </motion.p>

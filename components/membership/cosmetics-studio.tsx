@@ -65,7 +65,7 @@ const TABS: { id: TabId; label: string }[] = [
 ]
 
 const SAMPLE_BANNER = '/cosmetics/sample-banner.png'
-const RARITY_ORDER: BadgeRarity[] = ['mythic', 'legendary', 'epic', 'rare', 'common']
+const RARITY_ORDER: BadgeRarity[] = ['divine', 'mythic', 'legendary', 'epic', 'rare', 'common']
 const SAMPLE_COMMENT = 'Final bölümünü üç kez izledim; o son sahne hâlâ aklımda.'
 
 function TierChip({ tier }: { tier: Tier }) {

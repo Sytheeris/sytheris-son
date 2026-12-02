@@ -60,15 +60,16 @@ export const LIST_LIMIT: Record<Tier, number> = { free: 5, plus: 25, ultra: 200 
  * içinde SVG olarak yapılır. Eski kayıtlı değerler (halo, neon vb.) güvenle "yok"a düşer.
  */
 
-export type FrameId = 'none' | 'ribbon'
+export type FrameId = 'none' | 'ribbon' | 'crusher'
 
 export const FRAMES: { id: FrameId; name: string; tier: Tier; description: string }[] = [
   { id: 'none', name: 'Sade', tier: 'free', description: 'Çerçevesiz, temiz görünüm.' },
   { id: 'ribbon', name: 'Kızıl Kurdele', tier: 'free', description: 'Gül altını çift halka, kızıl kurdele, yakut taç ve inci sarkıt.' },
+  { id: 'crusher', name: 'Crusher', tier: 'free', description: 'Kesik çizgili sticker halka, çift ark, minik çiçekler ve damalı kuyruklu kedi.' },
 ]
 
 export function resolveFrame(id?: string | null): FrameId {
-  return id === 'ribbon' ? 'ribbon' : 'none'
+  return id === 'ribbon' || id === 'crusher' ? id : 'none'
 }
 
 /** Legacy full-background presets. Kept only so old stored values parse; they render nothing. */
@@ -170,7 +171,7 @@ export function commentColorValue(id?: string | null) {
 
 /* ------------------------------------------------------------------ Badges */
 
-export type BadgeRarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic'
+export type BadgeRarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic' | 'divine'
 
 export const RARITY: Record<BadgeRarity, { label: string; rank: number }> = {
   common: { label: 'Yaygın', rank: 0 },
@@ -178,6 +179,7 @@ export const RARITY: Record<BadgeRarity, { label: string; rank: number }> = {
   epic: { label: 'Destansı', rank: 2 },
   legendary: { label: 'Efsanevi', rank: 3 },
   mythic: { label: 'Mitik', rank: 4 },
+  divine: { label: 'İlahi', rank: 5 },
 }
 
 export type BadgeId =
@@ -283,6 +285,34 @@ export type BadgeId =
   | 'poet'
   | 'heartbreak'
   | 'herald'
+  | 'amaterasu'
+  | 'tsukuyomi'
+  | 'kami'
+  | 'ryujin'
+  | 'kitsune'
+  | 'phoenix'
+  | 'ronin'
+  | 'archivist'
+  | 'ancient'
+  | 'companion'
+  | 'orator'
+  | 'stormcaller'
+  | 'guardian'
+  | 'lorekeeper'
+  | 'signal'
+  | 'riddle'
+  | 'tornado'
+  | 'awakened'
+  | 'harbor'
+  | 'compass'
+  | 'origami'
+  | 'clover'
+  | 'artisan'
+  | 'radar'
+  | 'easterEgg'
+  | 'nightLamp'
+  | 'seashell'
+  | 'tortoise'
 
 export const BADGES: Record<BadgeId, { name: string; description: string; hue: number; rarity: BadgeRarity; auto?: boolean }> = {
   legend: { name: 'Efsane', description: 'Sytheris tarihine adını altın harflerle yazdırdı.', hue: 50, rarity: 'mythic' },
@@ -387,6 +417,35 @@ export const BADGES: Record<BadgeId, { name: string; description: string; hue: n
   poet: { name: 'Şair', description: 'Yorumlarını dize dize yazar.', hue: 95, rarity: 'common' },
   heartbreak: { name: 'Kırık Kalp', description: 'Sevdiği karakterin vedasını hâlâ atlatamadı.', hue: 0, rarity: 'common' },
   herald: { name: 'Haberci', description: 'Bir arkadaşını Sytheris’e davet etti.', hue: 25, rarity: 'common' },
+
+  amaterasu: { name: 'Amaterasu', description: 'Güneşin varisi. Yılda yalnızca bir kişiye, Sytheris’in en yüksek onuru olarak verilir.', hue: 55, rarity: 'divine' },
+  tsukuyomi: { name: 'Tsukuyomi', description: 'Ayın muhafızı. Topluluğu yıllarca gece nöbetinde koruyan tek kişi.', hue: 265, rarity: 'divine' },
+  kami: { name: 'Tapınağın Kamisi', description: 'Sytheris’e kalıcı bir eser bıraktı; adı tapınak kapısına kazındı.', hue: 15, rarity: 'divine' },
+  ryujin: { name: 'Ryūjin', description: 'Ejderha tanrısının huzurunda: kütüphanesinde 500+ seri var.', hue: 195, rarity: 'mythic', auto: true },
+  kitsune: { name: 'Dokuz Kuyruk', description: 'Dokuz farklı etkinliğin rozetini toplayan kurnaz tilki.', hue: 30, rarity: 'mythic' },
+  phoenix: { name: 'Anka', description: 'Uzun bir aradan sonra küllerinden doğup geri döndü.', hue: 20, rarity: 'legendary' },
+  ronin: { name: 'Rōnin', description: 'Efendisiz kılıç: hiçbir listeye sığmayan, kendi yolunu çizen izleyici.', hue: 0, rarity: 'legendary' },
+  archivist: { name: 'Büyük Arşivci', description: 'Kütüphanesinde 250+ seri biriktirdi.', hue: 75, rarity: 'legendary', auto: true },
+  ancient: { name: 'Kadim', description: 'İki yıldır Sytheris’in bir parçası.', hue: 210, rarity: 'legendary', auto: true },
+  companion: { name: 'Yol Arkadaşı', description: 'On arkadaşını Sytheris’e getirdi.', hue: 345, rarity: 'legendary' },
+  orator: { name: 'Hatip', description: '50+ yorumla topluluğun sesi oldu.', hue: 35, rarity: 'epic', auto: true },
+  stormcaller: { name: 'Fırtına Çağıran', description: 'Bir yorumu tüm sitede tartışma başlattı.', hue: 235, rarity: 'epic' },
+  guardian: { name: 'Muhafız', description: 'Topluluğu korumak için on zararlı içeriği bildirdi.', hue: 160, rarity: 'epic' },
+  lorekeeper: { name: 'Bilge Arşivci', description: 'Bir serinin bütün evrenini ezbere bilir.', hue: 40, rarity: 'epic' },
+  signal: { name: 'Sinyal', description: 'Yeni bölümü yayın dakikasında açtı.', hue: 180, rarity: 'epic' },
+  riddle: { name: 'Kadim Bilmece', description: 'Sytheris’in bütün gizli köşelerini buldu.', hue: 50, rarity: 'epic' },
+  tornado: { name: 'Kasırga', description: 'Tek günde yirmi dört bölüm izledi.', hue: 200, rarity: 'epic' },
+  awakened: { name: 'Uyanış', description: 'Profilini avatar, biyografi ve müzikle tamamladı.', hue: 130, rarity: 'rare', auto: true },
+  harbor: { name: 'İlk Liman', description: '2026’da Sytheris’e demir attı.', hue: 220, rarity: 'rare', auto: true },
+  compass: { name: 'Pusula', description: 'Keşfet’te elli farklı seriyi inceledi.', hue: 25, rarity: 'rare' },
+  origami: { name: 'Bin Turna', description: 'Yorumları toplam bin beğeni topladı.', hue: 0, rarity: 'rare' },
+  clover: { name: 'Dört Yapraklı', description: 'Rastgele öneri aynı seriyi üç kez önüne çıkardı.', hue: 140, rarity: 'rare' },
+  artisan: { name: 'Zanaatkâr', description: 'Tema stüdyosunda kendi temasını yarattı.', hue: 60, rarity: 'rare' },
+  radar: { name: 'Radar', description: 'Takvimde on seriyi takibe aldı.', hue: 170, rarity: 'common' },
+  easterEgg: { name: 'Sürpriz Yumurta', description: 'Sitedeki ilk sürprizini buldu.', hue: 90, rarity: 'common' },
+  nightLamp: { name: 'Gece Lambası', description: 'Karanlık temadan hiç vazgeçmedi.', hue: 70, rarity: 'common' },
+  seashell: { name: 'Deniz Kabuğu', description: 'Yaz etkinliğine katıldı.', hue: 15, rarity: 'common' },
+  tortoise: { name: 'Yavaş Ama Emin', description: 'Bir seriyi tam bir yılda, acele etmeden bitirdi.', hue: 110, rarity: 'common' },
 }
 
 export const BADGE_IDS = (Object.keys(BADGES) as BadgeId[]).sort((a, b) => RARITY[BADGES[b].rarity].rank - RARITY[BADGES[a].rarity].rank)

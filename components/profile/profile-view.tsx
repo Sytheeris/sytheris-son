@@ -9,7 +9,7 @@ import type { PublicUser } from '@/lib/users'
 import { cn } from '@/lib/utils'
 import { BrandIcon } from '@/components/ui-kit/brand-icon'
 import { reportContent } from '@/app/actions/community'
-import { BADGES, TIER_LABEL, type BadgeId, type Tier } from '@/lib/membership'
+import { BADGES, RARITY, TIER_LABEL, type BadgeId, type Tier } from '@/lib/membership'
 import { AvatarFrame } from '@/components/membership/avatar-frame'
 import { BadgeIcon } from '@/components/membership/badge-icon'
 import { ProfileBanner } from '@/components/membership/banner-preset'
@@ -47,20 +47,31 @@ export function ProfileView({
   tier?: Tier
   stats?: ProfileStats
 }) {
-  const [views, setViews] = useState(user.views)
+  const [views, setViews] = useState(user.views || 0)
   const [copied, setCopied] = useState(false)
+  const [allBadges, setAllBadges] = useState(false)
 
   useEffect(() => {
+    // Owners looking at their own page shouldn't inflate the counter.
+    if (isOwner) return
     const key = `sy-viewed-${user.username}`
-    if (sessionStorage.getItem(key)) return
-    sessionStorage.setItem(key, '1')
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key, '1')
+    } catch {
+      return
+    }
     fetch('/api/profile/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: user.username }) })
-      .then((r) => r.json())
-      .then((j) => j.views && setViews(j.views))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => typeof j?.views === 'number' && setViews(j.views))
       .catch(() => {})
-  }, [user.username])
+  }, [user.username, isOwner])
 
-  const joined = new Date(user.createdAt).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })
+  // Fixed time zone keeps the server and browser render identical (no hydration mismatch).
+  const joined = new Date(user.createdAt).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' })
+  const showcase = badges.slice(0, 3)
+  const rest = badges.slice(3)
+  const restShown = allBadges ? rest : rest.slice(0, 9)
   const statRows: [string, number][] = stats
     ? [
         ['Kütüphane', stats.library],
@@ -70,10 +81,15 @@ export function ProfileView({
       ]
     : []
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(location.href).catch(() => {})
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1600)
+  const copyLink = async () => {
+    const url = `${location.origin}/u/${user.username}`
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    } catch {
+      toast.error('Bağlantı kopyalanamadı', { description: url })
+    }
   }
 
   const report = async () => {
@@ -182,18 +198,42 @@ export function ProfileView({
 
         <aside className="flex flex-col gap-6">
           {badges.length > 0 && (
-            <Panel title={`Rozetler · ${badges.length}`}>
-              <ul className="flex flex-col gap-3">
-                {badges.slice(0, 8).map((id) => (
-                  <li key={id} className="flex items-center gap-3">
-                    <BadgeIcon id={id} size="sm" tip={false} />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold">{BADGES[id].name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{BADGES[id].description}</span>
+            <Panel title={`Rozet vitrini · ${badges.length}`}>
+              <ul className="grid grid-cols-3 gap-2">
+                {showcase.map((id, i) => (
+                  <motion.li
+                    key={id}
+                    initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.6, delay: 0.3 + i * 0.08, ease: OUT }}
+                    className="flex flex-col items-center gap-2.5 rounded-2xl border border-border bg-background/40 px-2 pb-3 pt-4 text-center"
+                  >
+                    <BadgeIcon id={id} size="lg" />
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="line-clamp-1 text-xs font-semibold">{BADGES[id].name}</span>
+                      <span className="font-mono text-[9px] uppercase tracking-[0.18em]" style={{ color: `oklch(0.72 0.14 ${BADGES[id].hue})` }}>
+                        {RARITY[BADGES[id].rarity].label}
+                      </span>
                     </span>
-                  </li>
+                  </motion.li>
                 ))}
               </ul>
+              {rest.length > 0 && (
+                <>
+                  <ul className="flex flex-wrap gap-2 border-t border-border pt-4" aria-label="Diğer rozetler">
+                    {restShown.map((id) => (
+                      <li key={id}>
+                        <BadgeIcon id={id} size="md" />
+                      </li>
+                    ))}
+                  </ul>
+                  {rest.length > 9 && (
+                    <button type="button" onClick={() => setAllBadges((v) => !v)} aria-expanded={allBadges} className="self-start rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary hover:text-foreground">
+                      {allBadges ? 'Daha az göster' : `Tümünü göster (+${rest.length - 9})`}
+                    </button>
+                  )}
+                </>
+              )}
             </Panel>
           )}
 
@@ -208,6 +248,7 @@ export function ProfileView({
               <ul className="flex flex-col gap-1">
                 {user.links.map((l, i) => {
                   const isHandle = l.type === 'discord' && !l.url.startsWith('http')
+                  if (!isHandle && !/^https?:\/\//i.test(l.url)) return null
                   const icon = l.type === 'website' ? <ExternalLink className="size-4" /> : <BrandIcon name={l.type} className="size-4 text-foreground" />
                   const row = 'flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left text-sm transition hover:bg-muted'
                   return (

@@ -1,8 +1,18 @@
 /** Every source file the hidden /indir page packs into the ZIP; bundled next to its functions on Vercel. */
+const INDIR_INCLUDE = ['./**/*']
+const INDIR_EXCLUDE = ['./node_modules/**', './.next/**', './.git/**', './.vercel/**', './.env*', './**/*.log', './tsconfig.tsbuildinfo']
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    '/api/indir': INDIR_INCLUDE,
+    '/indir': INDIR_INCLUDE,
+  },
+  outputFileTracingExcludes: {
+    '/api/indir': INDIR_EXCLUDE,
+    '/indir': INDIR_EXCLUDE,
+  },
   compress: true,
   typescript: {
     ignoreBuildErrors: false,
@@ -29,6 +39,10 @@ const nextConfig = {
       { source: '/admin/:path*', destination: '/', permanent: false },
       { source: '/hentai/doujin', destination: '/doujin', permanent: false },
       { source: '/hentai/doujin/:path*', destination: '/doujin/:path*', permanent: false },
+      ...['/film', '/filmler', '/dizi', '/diziler', '/oyuncu', '/sinema-ara'].flatMap((p) => [
+        { source: p, destination: '/', permanent: true },
+        { source: `${p}/:path*`, destination: '/', permanent: true },
+      ]),
     ]
   },
   async headers() {

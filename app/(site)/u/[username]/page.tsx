@@ -11,9 +11,8 @@ import { ProfileView } from '@/components/profile/profile-view'
 type Props = { params: Promise<{ username: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { username } = await params
-  const user = await getUserByUsername(username)
-  if (!user) return { title: 'Profil bulunamadı' }
+  const user = await getUserByUsername(normalize((await params).username))
+  if (!user || user.banned) return { title: 'Profil bulunamadı' }
   return {
     title: `${user.displayName} (@${user.username})`,
     description: user.bio || `${user.displayName} Sytheris profili`,
@@ -22,8 +21,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+/** Accepts "/u/Name", "/u/@name" and percent-encoded forms; usernames are stored lowercase. */
+function normalize(raw: string) {
+  let value = raw
+  try {
+    value = decodeURIComponent(raw)
+  } catch {}
+  return value.replace(/^@/, '').trim().toLowerCase().slice(0, 30)
+}
+
 export default async function PublicProfile({ params }: Props) {
-  const { username } = await params
+  const username = normalize((await params).username)
+  if (!username) notFound()
   const [user, viewer] = await Promise.all([getUserByUsername(username), getCurrentUser()])
   if (!user || user.banned) notFound()
   const [favs, lists, comments] = await Promise.all([getManyAnime(user.favorites.slice(0, 8)), getLists(user.id).catch(() => []), getCommentCount(user.id).catch(() => 0)])

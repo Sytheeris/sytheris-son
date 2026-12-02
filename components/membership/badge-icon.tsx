@@ -100,6 +100,34 @@ import {
   Ticket,
   Video,
   WandSparkles,
+  Sunset,
+  Moon,
+  Landmark,
+  Waves,
+  PawPrint,
+  Bird,
+  Sword,
+  Library,
+  MountainSnow,
+  HeartHandshake,
+  MessagesSquare,
+  CloudLightning,
+  ShieldCheck,
+  BookMarked,
+  Satellite,
+  Pyramid,
+  Tornado,
+  Sprout,
+  Anchor,
+  Compass,
+  Origami,
+  Clover,
+  Hammer,
+  Radar,
+  Egg,
+  Lamp,
+  Shell,
+  Turtle,
   type LucideIcon,
 } from 'lucide-react'
 import { BADGES, RARITY, sortBadges, type BadgeId } from '@/lib/membership'
@@ -208,7 +236,37 @@ const ICONS: Record<BadgeId, LucideIcon> = {
   poet: Feather,
   heartbreak: HeartCrack,
   herald: Megaphone,
+  amaterasu: Sunset,
+  tsukuyomi: Moon,
+  kami: Landmark,
+  ryujin: Waves,
+  kitsune: PawPrint,
+  phoenix: Bird,
+  ronin: Sword,
+  archivist: Library,
+  ancient: MountainSnow,
+  companion: HeartHandshake,
+  orator: MessagesSquare,
+  stormcaller: CloudLightning,
+  guardian: ShieldCheck,
+  lorekeeper: BookMarked,
+  signal: Satellite,
+  riddle: Pyramid,
+  tornado: Tornado,
+  awakened: Sprout,
+  harbor: Anchor,
+  compass: Compass,
+  origami: Origami,
+  clover: Clover,
+  artisan: Hammer,
+  radar: Radar,
+  easterEgg: Egg,
+  nightLamp: Lamp,
+  seashell: Shell,
+  tortoise: Turtle,
 }
+
+const GLOWING = new Set(['legendary', 'mythic', 'divine'])
 
 const SIZE = { xs: '1.125rem', sm: '1.625rem', md: '2.5rem', lg: '3.5rem', xl: '4.5rem' } as const
 type Size = keyof typeof SIZE
@@ -240,15 +298,18 @@ export function BadgeIcon({
       role="img"
     >
       <span className={cn('bx', `bx-${def.rarity}`, locked && 'bx-locked')} style={{ '--bh': def.hue, '--bx-size': SIZE[size] } as React.CSSProperties}>
+        {GLOWING.has(def.rarity) && !locked && size !== 'xs' && <span className="bx-aura" aria-hidden="true" />}
+        {def.rarity === 'divine' && !locked && size !== 'xs' && <span className="bx-halo" aria-hidden="true" />}
         <span className="bx-shape">
           <span className="bx-core">
             <Icon aria-hidden="true" />
           </span>
         </span>
-        {def.rarity === 'mythic' && size !== 'xs' && !locked && (
+        {(def.rarity === 'mythic' || def.rarity === 'divine') && size !== 'xs' && !locked && (
           <>
-            <span className="bx-spark" aria-hidden="true" />
-            <span className="bx-spark" aria-hidden="true" />
+            <span className="bx-spark bx-spark-1" aria-hidden="true" />
+            <span className="bx-spark bx-spark-2" aria-hidden="true" />
+            {def.rarity === 'divine' && <span className="bx-spark bx-spark-3" aria-hidden="true" />}
           </>
         )}
       </span>

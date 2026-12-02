@@ -138,16 +138,119 @@
   pointer-events: none;
   animation: fx-twinkle 1.6s ease-in-out infinite;
 }
-.bx-spark:nth-of-type(1) {
+.bx-spark-1 {
   top: -10%;
   right: -12%;
 }
-.bx-spark:nth-of-type(2) {
+.bx-spark-2 {
   bottom: -6%;
   left: -12%;
   width: 24%;
   animation-delay: -0.8s;
 }
+/* --- İlahi: sekiz köşeli yıldız, dönen altın hale, beyaz çekirdek --- */
+.bx-divine .bx-shape,
+.bx-divine .bx-core {
+  clip-path: polygon(50% 0, 61% 24%, 85% 15%, 76% 39%, 100% 50%, 76% 61%, 85% 85%, 61% 76%, 50% 100%, 39% 76%, 15% 85%, 24% 61%, 0 50%, 24% 39%, 15% 15%, 39% 24%);
+}
+.bx-divine .bx-shape {
+  background: conic-gradient(from var(--fx-a), oklch(0.98 0.03 95), oklch(0.84 0.16 85), oklch(0.98 0.02 var(--bh)), oklch(0.72 0.16 70), oklch(0.98 0.03 95));
+  animation: fx-spin 5s linear infinite;
+}
+.bx-divine .bx-core {
+  inset: 18%;
+  background: radial-gradient(100% 100% at 50% 20%, oklch(0.62 0.2 var(--bh)), oklch(0.18 0.08 var(--bh)) 85%);
+  color: oklch(0.99 0.03 90);
+}
+.bx-divine .bx-core svg {
+  width: 56%;
+  height: 56%;
+}
+.bx-divine .bx-core::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, oklch(1 0 0 / 0.7) 50%, transparent 65%);
+  background-size: 260% 100%;
+  animation: fx-sheen 2.2s linear infinite;
+  pointer-events: none;
+}
+.bx-divine {
+  filter: drop-shadow(0 0 6px oklch(0.85 0.15 85 / 0.8)) drop-shadow(0 0 14px oklch(0.75 0.18 var(--bh) / 0.45));
+  animation: bx-float 3.6s ease-in-out infinite;
+}
+.bx-spark-3 {
+  top: 40%;
+  right: -22%;
+  width: 18%;
+  animation-delay: -0.4s;
+}
+
+/* Soft light pool behind the rarest badges; it breathes so the row never looks static. */
+.bx-aura {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, oklch(0.8 0.16 var(--bh) / 0.55), transparent 75%);
+  animation: bx-breathe 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.bx-legendary .bx-aura {
+  background: radial-gradient(closest-side, oklch(0.85 0.14 85 / 0.45), transparent 75%);
+}
+.bx-halo {
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  border: 1px dashed oklch(0.9 0.12 88 / 0.85);
+  animation: fx-spin-plain 9s linear infinite;
+  pointer-events: none;
+}
+.bx-halo::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: oklch(0.99 0.03 95);
+  box-shadow: 0 0 6px oklch(0.9 0.15 88);
+}
+.group\/badge:hover .bx:not(.bx-locked),
+.group\/badge:focus-visible .bx:not(.bx-locked) {
+  transform: translateY(-2px) scale(1.08);
+}
+.bx {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes bx-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes bx-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -2px;
+  }
+}
+@keyframes fx-spin-plain {
+  to {
+    rotate: 360deg;
+  }
+}
+
 .bx-locked {
   filter: grayscale(1) brightness(0.7);
   opacity: 0.55;
@@ -359,6 +462,26 @@
   .rb-avatar .rb-detail {
     display: none;
   }
+}
+
+/* ================================================= CRUSHER — avatar frame
+ * The artwork's photo hole is exactly the avatar circle; the sticker overflows it by 9.55% on every side. */
+.cr-frame-on .rb-media {
+  box-shadow: none;
+}
+.cr-avatar {
+  position: absolute;
+  inset: -9.55%;
+  width: 119.1%;
+  height: 119.1%;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 3px oklch(0 0 0 / 0.35));
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .cr-avatar {
+  transform: rotate(-6deg);
 }
 
 /* ================================================= KIZIL KURDELE — nameplate */

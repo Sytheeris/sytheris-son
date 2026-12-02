@@ -1,0 +1,247 @@
+/* ============================================================
+   SYTHERIS — buzlu cam sahnesi, logo ve mobil cam yüzeyler.
+   ============================================================ */
+
+/* ---------- Backdrop: blurred cover art behind a milky pane ---------- */
+.sy-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.sy-backdrop-art {
+  position: absolute;
+  inset: -12%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  filter: blur(64px) saturate(1.6);
+  opacity: 0.55;
+  transform: translateZ(0);
+  animation: sy-drift 48s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.dark .sy-backdrop-art {
+  opacity: 0.8;
+}
+.sy-backdrop-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sy-backdrop-pane {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--background) 0%, color-mix(in oklch, var(--background) 82%, transparent) 30%, color-mix(in oklch, var(--background) 72%, transparent) 65%, var(--background)),
+    color-mix(in oklch, var(--background) 48%, transparent);
+}
+.sy-backdrop-pane::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.pref-data-saver .sy-backdrop-art {
+  display: none;
+}
+@keyframes sy-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(2%, 1.5%, 0) scale(1.1);
+  }
+}
+
+/* Inside the main site shell, cards and chips turn into frosted panes over the backdrop. */
+.sy-glass-shell:not(.mode-hentai) {
+  --card: color-mix(in oklch, var(--card-solid, oklch(1 0 0)) 66%, transparent);
+  --secondary: color-mix(in oklch, var(--secondary-solid, oklch(0.955 0.01 var(--hue))) 70%, transparent);
+  --muted: color-mix(in oklch, var(--muted-solid, oklch(0.95 0.01 var(--hue))) 72%, transparent);
+  --glass-edge: color-mix(in oklch, var(--foreground) 9%, transparent);
+  --glass-hi: color-mix(in oklch, oklch(1 0 0) 55%, transparent);
+}
+.dark .sy-glass-shell:not(.mode-hentai),
+.sy-glass-shell.dark:not(.mode-hentai) {
+  --card: color-mix(in oklch, oklch(0.19 calc(var(--chroma) * 0.06) var(--hue)) 62%, transparent);
+  --secondary: color-mix(in oklch, oklch(0.22 calc(var(--chroma) * 0.06) var(--hue)) 66%, transparent);
+  --muted: color-mix(in oklch, oklch(0.22 calc(var(--chroma) * 0.05) var(--hue)) 68%, transparent);
+  --glass-hi: color-mix(in oklch, oklch(1 0 0) 8%, transparent);
+}
+.sy-glass-shell .bg-card {
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+
+/* Reusable frosted surface for bars, panels and sheets. */
+.sy-frost {
+  background: color-mix(in oklch, var(--background) 62%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  border: 1px solid color-mix(in oklch, var(--foreground) 9%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, oklch(1 0 0) 18%, transparent),
+    0 18px 50px -24px oklch(0 0 0 / 0.45);
+}
+.pref-data-saver .sy-frost {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--background);
+}
+
+@media (min-width: 64rem) {
+  .sy-settings-nav {
+    background: color-mix(in oklch, var(--background) 55%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7);
+    border: 1px solid color-mix(in oklch, var(--foreground) 9%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklch, oklch(1 0 0) 14%, transparent),
+      0 24px 60px -30px oklch(0 0 0 / 0.5);
+  }
+}
+
+/* ---------- Logo ---------- */
+.sy-mark-tile {
+  fill: var(--foreground);
+}
+.sy-mark-sheen {
+  fill: none;
+  stroke: color-mix(in oklch, var(--background) 22%, transparent);
+  stroke-width: 0.8;
+}
+.sy-mark-s {
+  fill: none;
+  stroke: var(--background);
+  stroke-width: 3.3;
+  stroke-linejoin: miter;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.sy-mark-star path {
+  fill: var(--primary);
+  stroke: var(--foreground);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.group\/logo:hover .sy-mark-star path,
+a:focus-visible .sy-mark-star path {
+  transform: rotate(135deg) scale(1.15);
+}
+.group\/logo:hover .sy-mark-s {
+  animation: sy-mark-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.sy-logo-i {
+  color: var(--ink);
+}
+@keyframes sy-mark-draw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Vine wordmark ---------- */
+.sy-vine-stem {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sy-vine-grow 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
+}
+.sy-vine-tendril {
+  animation-delay: 0.05s;
+  animation-duration: 1.1s;
+}
+.sy-vine-sway {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: sy-vine-sway 3.8s ease-in-out calc(var(--d) + 0.7s) infinite alternate;
+}
+.sy-vine-leaf {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  transform: scale(0);
+  animation: sy-vine-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d) forwards;
+}
+.sy-vine-bud {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  animation:
+    sy-vine-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 1.6s forwards,
+    sy-vine-bloom 2.4s ease-in-out 2.3s infinite;
+}
+.group:hover .sy-vine-sway,
+.group:focus-visible .sy-vine-sway {
+  animation-duration: 1.1s;
+}
+@keyframes sy-vine-grow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sy-vine-pop {
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes sy-vine-sway {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes sy-vine-bloom {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sy-vine-stem,
+  .sy-vine-leaf,
+  .sy-vine-bud,
+  .sy-vine-sway {
+    animation: none;
+    stroke-dashoffset: 0;
+    transform: none;
+  }
+}
+
+/* ---------- Mobile dock ---------- */
+.sy-dock {
+  background: color-mix(in oklch, var(--background) 58%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  border: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, oklch(1 0 0) 22%, transparent),
+    0 24px 60px -20px oklch(0 0 0 / 0.55);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s ease;
+}
+.sy-dock[data-hidden='true'] {
+  transform: translateY(calc(100% + 1.5rem));
+  opacity: 0;
+}
+.pref-data-saver .sy-dock {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--background);
+}

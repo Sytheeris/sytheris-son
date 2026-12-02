@@ -11,6 +11,7 @@ import type { ContentMode } from '@/lib/content-mode-shared'
 import { CommandPalette } from './command-palette'
 import { ProfilePanel } from './profile-panel'
 import { MusicButton } from '@/components/music/music-button'
+import { VineWordmark } from '@/components/brand/vine-wordmark'
 
 export const NAV: { href: string; label: string; plus?: boolean }[] = [
   { href: '/ara', label: 'Keşfet' },
@@ -20,27 +21,16 @@ export const NAV: { href: string; label: string; plus?: boolean }[] = [
   { href: '/korku', label: 'Korku' },
 ]
 
-export const FILM_NAV: { href: string; label: string; plus?: boolean }[] = [
-  { href: '/sinema-ara', label: 'Ara' },
-  { href: '/filmler', label: 'Filmler' },
-  { href: '/diziler', label: 'Diziler' },
-  { href: '/rastgele', label: 'Rastgele' },
-  { href: '/atolye', label: 'Galeri', plus: true },
-  { href: '/korku', label: 'Korku' },
-]
-
 export const HENTAI_NAV: { href: string; label: string; plus?: boolean }[] = [
   { href: '/hentai', label: 'Hentailer' },
   { href: '/doujin', label: 'Doujinshi' },
   { href: '/porno', label: 'Pornolar' },
   { href: '/cosplay', label: 'Cosplay' },
-  { href: '/ifsa', label: 'Ifsa' },
   { href: '/galeri', label: 'Rule34' },
 ]
 
 const MODE_NAV: Record<ContentMode, { href: string; label: string; plus?: boolean }[]> = {
   anime: NAV,
-  film: FILM_NAV,
   hentai: HENTAI_NAV,
 }
 
@@ -51,8 +41,6 @@ const MODE_SKIN: Partial<Record<ContentMode, string>> = {
 export function isActive(pathname: string, href: string, search?: URLSearchParams | null) {
   const [path, query] = href.split('?')
   if (query) return pathname === path && (search?.toString() ?? '') === query
-  if (path === '/filmler') return pathname === '/filmler' || pathname.startsWith('/film/')
-  if (path === '/diziler') return pathname === '/diziler' || pathname.startsWith('/dizi/')
   return path === '/' ? pathname === '/' : pathname.startsWith(path)
 }
 
@@ -120,20 +108,20 @@ export function SiteHeader({ user, mode = 'anime' }: { user: HeaderUser | null; 
           className={cn(
             'mx-auto flex items-center gap-3 transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]',
             scrolled
-              ? 'mt-2 h-14 max-w-5xl rounded-full border border-border bg-popover/90 px-2 pl-5 backdrop-blur-xl backdrop-saturate-150 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.35)] sm:mt-3 [width:calc(100%-1.5rem)]'
-              : 'h-16 w-full max-w-[1440px] border-b border-transparent bg-background/80 px-4 backdrop-blur-md sm:px-6 lg:px-10',
+              ? 'mt-2 h-14 max-w-5xl rounded-full border border-border bg-popover px-2 pl-5 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.35)] sm:mt-3 [width:calc(100%-1.5rem)]'
+              : 'h-16 w-full max-w-[1440px] border-b border-transparent bg-background px-4 sm:px-6 lg:px-10',
           )}
         >
           <Link
             href="/"
-            className="group flex shrink-0 select-none flex-col leading-none"
+            className="group shrink-0 select-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="SYTHERIS ana sayfa"
             onPointerDown={startHold}
             onPointerUp={endHold}
             onPointerLeave={endHold}
             onContextMenu={(e) => e.preventDefault()}
           >
-            <span className="text-[19px] font-bold tracking-[-0.02em] transition-colors group-hover:text-ink">SYTHERIS</span>
+            <VineWordmark />
           </Link>
 
           <nav className="mx-auto hidden items-center gap-0.5 md:flex" aria-label="Ana menü">

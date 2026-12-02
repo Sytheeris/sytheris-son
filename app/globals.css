@@ -10,6 +10,7 @@
 @import './cinema.css';
 @import './cards.css' layer(components);
 @import './hentai.css' layer(components);
+@import './glass.css' layer(components);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -17,6 +18,11 @@
   --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --default-transition-duration: 380ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --color-ring: var(--ring);
   --color-input: var(--input);

@@ -64,9 +64,11 @@ export function toPublic(u: User): PublicUser {
   return rest
 }
 
+const DEFAULT_BIO = 'Sytheris üzerinde anime keşfediyorum.'
+
 /** Badges a user displays: manually awarded ones plus the automatic ones they currently qualify for. */
 export function computeBadges(
-  u: Pick<User, 'badges' | 'role' | 'premium'> & Partial<Pick<User, 'favorites' | 'createdAt' | 'song' | 'emailVerified'>>,
+  u: Pick<User, 'badges' | 'role' | 'premium'> & Partial<Pick<User, 'favorites' | 'createdAt' | 'song' | 'emailVerified' | 'avatar' | 'bio'>>,
   extra: { libraryCount?: number; customLists?: number; comments?: number } = {},
 ): BadgeId[] {
   const set = new Set<BadgeId>(u.badges ?? [])
@@ -83,6 +85,12 @@ export function computeBadges(
   if ((u.favorites?.length ?? 0) >= 10) set.add('curator')
   if (u.createdAt && Date.now() - u.createdAt >= 365 * 86400_000) set.add('veteran')
   if (u.song) set.add('bard')
+  if ((extra.libraryCount ?? 0) >= 250) set.add('archivist')
+  if ((extra.libraryCount ?? 0) >= 500) set.add('ryujin')
+  if ((extra.comments ?? 0) >= 50) set.add('orator')
+  if (u.createdAt && Date.now() - u.createdAt >= 2 * 365 * 86400_000) set.add('ancient')
+  if (u.createdAt && new Date(u.createdAt).getFullYear() === 2026) set.add('harbor')
+  if (u.avatar && u.song && u.bio && u.bio !== DEFAULT_BIO) set.add('awakened')
   return sortBadges([...set])
 }
 
@@ -126,7 +134,7 @@ function newUser(p: { provider: Provider; providerId: string; name: string; user
     provider: p.provider,
     providerId: p.providerId,
     createdAt: Date.now(),
-    bio: 'Sytheris üzerinde anime keşfediyorum.',
+    bio: DEFAULT_BIO,
     location: '',
     background: null,
     backgroundDim: 55,

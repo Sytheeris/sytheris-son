@@ -10,7 +10,6 @@ import { getAnimeMeta, getHomeData } from '@/lib/anilist'
 import { seasonTr } from '@/lib/format'
 import { getEpisodeCatalog, getSettings } from '@/lib/site'
 import { getContentMode } from '@/lib/content-mode'
-import { FilmHome } from '@/components/film/film-home'
 import { ModeCrossover } from '@/components/home/mode-crossover'
 import { SyraSpotlight } from '@/components/home/syra-spotlight'
 import { HentaiHome } from '@/components/hentai/hentai-home'
@@ -27,17 +26,6 @@ export default async function HomePage() {
       </>
     )
   }
-  if (mode === 'film') {
-    return (
-      <>
-        <FilmHome />
-        <div className="pb-10">
-          <ModeCrossover mode="film" />
-        </div>
-      </>
-    )
-  }
-
   const [data, settings, catalog] = await Promise.all([getHomeData(), getSettings(), getEpisodeCatalog().catch(() => [])])
   const featured = settings.featuredId ? await getAnimeMeta(settings.featuredId) : null
 
@@ -72,7 +60,6 @@ export default async function HomePage() {
       />
       <GenreExplorer />
       <AnimeRow eyebrow="Efsaneler" title="Tüm zamanların" accent="zirvesi" description="Topluluğun en yüksek puan verdiği başyapıtlar." href="/ara?sort=SCORE_DESC" items={data.allTime} />
-      <ModeCrossover mode="anime" />
       <AnimeRow eyebrow="Popüler" title="Herkesin izlediği" accent="favoriler" href="/ara?sort=POPULARITY_DESC" items={data.popular} />
       <AnimeRow eyebrow="Yakında" title="Gelecek" accent="yapımlar" description="Henüz yayınlanmamış ama şimdiden merakla beklenenler." href="/ara?status=NOT_YET_RELEASED" items={data.upcoming} />
     </div>

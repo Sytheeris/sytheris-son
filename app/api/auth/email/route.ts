@@ -3,7 +3,7 @@ import { SESSION_COOKIE, cookieOptions, sessionToken } from '@/lib/session'
 import { getSettings } from '@/lib/site'
 import { emailTaken, getUser, hashPassword, loginEmail, recordLogin, registerEmail, saveUser, type User } from '@/lib/users'
 import { consumeCode, issueCode, reissueCode } from '@/lib/verify-code'
-import { clientIp } from '@/lib/rate-limit'
+import { clientIp, rateLimit } from '@/lib/rate-limit'
 
 /**
  * E-mail sign-in in two steps:
@@ -48,6 +48,9 @@ export async function POST(request: Request) {
   const mode = body.mode === 'register' ? 'register' : 'login'
   const email = String(body.email ?? '').trim().toLowerCase()
   if (!EMAIL_RE.test(email) || email.length > 120) return NextResponse.json({ error: 'Geçerli bir e-posta gir.' }, { status: 400 })
+  // A second budget keyed on the address itself, so rotating IPs can't brute-force one account.
+  const perEmail = rateLimit('auth-email', email, 12, 15 * 60_000)
+  if (perEmail) return NextResponse.json({ error: `Bu hesap için çok fazla deneme yapıldı. ${Math.ceil(perEmail / 60)} dakika sonra tekrar dene.` }, { status: 429, headers: { 'Retry-After': String(perEmail) } })
 
   try {
     if (step === 'resend') {
@@ -89,20 +92,15 @@ export async function POST(request: Request) {
       if (!settings.registrationsOpen) return NextResponse.json({ error: 'Yeni kayıtlar şu an kapalı.' }, { status: 403 })
       if (await emailTaken(email)) return NextResponse.json({ error: 'Bu e-posta ile zaten bir hesap var.' }, { status: 400 })
       const name = String(body.name ?? '').trim().slice(0, 40)
+      if (name.length < 2) return NextResponse.json({ error: 'Görünen ad en az 2 karakter olmalı.' }, { status: 400 })
       const issued = await issueCode<RegisterPayload>('register', email, { name, hash: await hashPassword(password) })
       if (!issued.ok) return NextResponse.json({ error: issued.error }, { status: 400 })
-      if ('skipped' in issued) {
-        // No mail provider in production: never lock people out — create the (unverified) account directly.
-        const user = await registerEmail(email, password, name)
-        return signIn(user, request, { verified: false })
-      }
       return NextResponse.json({ ok: true, step: 'verify', masked: issued.masked, devCode: 'devCode' in issued ? issued.devCode : undefined })
     }
 
     const user = await loginEmail(email, password)
     const issued = await issueCode<LoginPayload>('login', email, { uid: user.id })
     if (!issued.ok) return NextResponse.json({ error: issued.error }, { status: 400 })
-    if ('skipped' in issued) return signIn(user, request, { verified: Boolean(user.emailVerified) })
     return NextResponse.json({ ok: true, step: 'verify', masked: issued.masked, devCode: 'devCode' in issued ? issued.devCode : undefined })
   } catch (e) {
     // loginEmail/registerEmail throw user-facing Turkish messages; anything else stays generic.

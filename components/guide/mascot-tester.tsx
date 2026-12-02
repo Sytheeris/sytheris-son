@@ -60,7 +60,10 @@ export function MascotTester() {
           <span className="absolute left-3 top-3 rounded-full bg-scrim/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-on-scrim">Portre</span>
         </div>
         <div className="flex h-72 flex-col items-center justify-center gap-8 rounded-2xl border border-border bg-background">
-          <AvatarFrame src={shown} name={MASCOT.name} frame="ribbon" className="size-24" />
+          <div className="flex items-center gap-8">
+            <AvatarFrame src={shown} name={MASCOT.name} frame="ribbon" className="size-24" />
+            <AvatarFrame src={shown} name={MASCOT.name} frame="crusher" className="size-24" />
+          </div>
           <AvatarFrame src={shown} name={MASCOT.name} frame="none" className="size-10" />
           <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Avatar boyutları</span>
         </div>

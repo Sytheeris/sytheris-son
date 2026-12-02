@@ -22,14 +22,8 @@ const TOTAL_MS = EXIT_AT_MS + 850
 const SKIP_MS = 650
 
 const COPY = {
-  anime: {
-    tagline: 'Anime keşif platformu',
-    status: ['Evren hazırlanıyor', 'Kapaklar diziliyor', 'Işıklar kısılıyor', 'Perde açılıyor'],
-  },
-  film: {
-    tagline: 'Film keşif platformu',
-    status: ['Projektör ısınıyor', 'Makaralar takılıyor', 'Salon kararıyor', 'Seans başlıyor'],
-  },
+  tagline: 'Anime keşif platformu',
+  status: ['Evren hazırlanıyor', 'Kapaklar diziliyor', 'Işıklar kısılıyor', 'Perde açılıyor'],
 }
 
 /** How far the CSS timeline has already run — hydration can land well after the intro started playing. */
@@ -40,7 +34,7 @@ function elapsed() {
   return typeof t === 'number' ? t : 0
 }
 
-export function Intro({ covers, keyart, enabled, mode = 'anime' }: { covers: string[]; keyart: string; enabled: boolean; mode?: 'anime' | 'film' }) {
+export function Intro({ covers, keyart, enabled }: { covers: string[]; keyart: string; enabled: boolean }) {
   const [phase, setPhase] = useState<Phase>('play')
   const router = useRouter()
   const pathname = usePathname()
@@ -121,7 +115,7 @@ export function Intro({ covers, keyart, enabled, mode = 'anime' }: { covers: str
 
   if (phase === 'done') return null
 
-  const copy = COPY[mode]
+  const copy = COPY
   const strip = covers.filter(Boolean).slice(0, 7)
 
   return (
@@ -131,7 +125,7 @@ export function Intro({ covers, keyart, enabled, mode = 'anime' }: { covers: str
       aria-modal="true"
       aria-label="Sytheris açılış animasyonu"
       data-phase={phase}
-      className={cn('intro dark fixed inset-0 z-[200] overflow-hidden bg-scrim text-on-scrim', mode === 'film' && 'cine')}
+      className="intro dark fixed inset-0 z-[200] overflow-hidden bg-scrim text-on-scrim"
     >
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_0%,color-mix(in_oklch,var(--on-scrim)_9%,transparent),transparent_70%)]" />
       <div aria-hidden="true" className="grain absolute inset-0" />
@@ -146,13 +140,13 @@ export function Intro({ covers, keyart, enabled, mode = 'anime' }: { covers: str
             <div className="relative size-full overflow-hidden rounded-[inherit] bg-scrim">
               <div className="intro-reveal absolute inset-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={keyart || '/placeholder.svg'} alt="" fetchPriority="high" className={cn('size-full scale-110 object-cover', mode === 'film' ? 'object-[50%_20%]' : 'object-[50%_30%]')} />
+                <img src={keyart || '/placeholder.svg'} alt="" fetchPriority="high" className="size-full scale-110 object-cover object-[50%_30%]" />
               </div>
               <div className="intro-scan absolute inset-x-0 h-px bg-primary shadow-[0_0_18px_var(--primary)]" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,color-mix(in_oklch,var(--scrim)_80%,transparent))]" />
               <span className="absolute left-3 top-3 font-mono text-xs sm:left-4 sm:top-4 sm:text-sm">(SYTHERIS)</span>
               <span className="absolute right-3 top-3 font-mono text-[9px] uppercase tracking-[0.24em] text-on-scrim/60 sm:right-4 sm:top-4">
-                {mode === 'film' ? '[ sinema ]' : '[ v.26 ]'}
+                [ v.26 ]
               </span>
             </div>
           </div>

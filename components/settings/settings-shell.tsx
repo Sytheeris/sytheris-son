@@ -79,7 +79,7 @@ export function SettingsShell({
       </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
-        <nav aria-label="Ayar bölümleri" className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
+        <nav aria-label="Ayar bölümleri" className="sticky top-2 z-30 -mx-4 flex min-w-0 flex-col gap-3 px-4 lg:top-24 lg:mx-0 lg:self-start lg:rounded-3xl lg:p-3 sy-settings-nav">
           <label className="relative hidden lg:block">
             <span className="sr-only">Ayarlarda ara</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -87,11 +87,15 @@ export function SettingsShell({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.keyCode === 229) return
+                if (visible[0]) go(visible[0].id)
+              }}
               placeholder="Ayarlarda ara…"
-              className="h-11 w-full rounded-2xl border border-border bg-card pl-9 pr-3 text-sm outline-none transition focus:border-primary"
+              className="h-11 w-full rounded-2xl border border-border bg-background/50 pl-9 pr-3 text-sm outline-none transition focus:border-primary"
             />
           </label>
-          <ul className="scrollbar-none -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
+          <ul className="scrollbar-none sy-frost -mx-1 flex snap-x gap-1.5 overflow-x-auto rounded-full p-1.5 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
             {visible.map((t, i) => {
               const Icon = ICONS[t.icon]
               const on = t.id === active
@@ -104,8 +108,8 @@ export function SettingsShell({
                     onClick={() => go(t.id)}
                     aria-current={on ? 'page' : undefined}
                     className={cn(
-                      'relative flex w-full items-center gap-3 rounded-full border px-3 py-2 text-left transition-colors lg:rounded-2xl lg:border-transparent lg:py-2.5',
-                      on ? 'border-primary/40 bg-primary/10 text-foreground lg:bg-transparent' : 'border-border text-muted-foreground hover:text-foreground lg:hover:bg-muted/60',
+                      'relative flex w-full items-center gap-2.5 rounded-full border border-transparent py-1.5 pl-1.5 pr-3.5 text-left transition-colors lg:gap-3 lg:rounded-2xl lg:px-3 lg:py-2.5',
+                      on ? 'bg-primary/15 text-foreground lg:bg-transparent' : 'text-muted-foreground hover:text-foreground lg:hover:bg-muted/60',
                     )}
                   >
                     {on && <motion.span layoutId="settings-active" className="absolute inset-0 hidden rounded-2xl border border-border bg-card shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)] lg:block" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}

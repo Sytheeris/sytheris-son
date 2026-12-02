@@ -42,7 +42,7 @@ function RibbonRing() {
 export function AvatarFrame({ src, name, frame, className = 'size-10' }: Props) {
   const f = resolveFrame(frame)
   return (
-    <span className={cn('rb-frame', f === 'ribbon' && 'rb-frame-on', className)}>
+    <span className={cn('rb-frame', f === 'ribbon' && 'rb-frame-on', f === 'crusher' && 'cr-frame-on', className)}>
       {src ? (
         isVideoMedia(src) ? (
           <video src={src} autoPlay muted loop playsInline className="rb-media" aria-label={name} />
@@ -62,6 +62,8 @@ export function AvatarFrame({ src, name, frame, className = 'size-10' }: Props) 
         </span>
       )}
       {f === 'ribbon' && <RibbonRing />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {f === 'crusher' && <img src="/frames/crusher.webp" alt="" aria-hidden="true" className="cr-avatar" decoding="async" draggable={false} />}
     </span>
   )
 }

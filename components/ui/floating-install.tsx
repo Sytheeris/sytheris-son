@@ -39,7 +39,7 @@ export function FloatingInstall() {
   };
 
   // Full-screen tools (studio, download page) keep their corners free.
-  if (!supportsPWA || !isVisible || pathname.startsWith('/atolye/studyo') || pathname.startsWith('/indir') || pathname.startsWith('/portfolyo') || pathname.startsWith('/kapi') || pathname.startsWith('/rehber')) return null;
+  if (!supportsPWA || !isVisible || pathname.startsWith('/atolye/studyo') || pathname.startsWith('/indir') || pathname.startsWith('/portfolyo') || pathname.startsWith('/kapi') || pathname.startsWith('/rehber') || pathname.startsWith('/hosgeldin') || pathname.startsWith('/giris') || pathname.startsWith('/sy-core')) return null;
 
   return (
     <AnimatePresence>
