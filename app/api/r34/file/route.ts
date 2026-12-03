@@ -1,4 +1,4 @@
-﻿import { NextRequest } from 'next/server'
+import { NextRequest } from 'next/server'
 import { proxyUrl, UPSTREAM_HEADERS } from '@/lib/hanime/relay'
 import { clientIp, rateLimit, tooMany } from '@/lib/rate-limit'
 

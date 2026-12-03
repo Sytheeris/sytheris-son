@@ -1,4 +1,4 @@
-﻿/** Capraz kaynakli yazma isteklerini reddeder (Origin + Sec-Fetch-Site). */
+/** Capraz kaynakli yazma isteklerini reddeder (Origin + Sec-Fetch-Site). */
 export function crossSite(req: Request) {
   const site = req.headers.get('sec-fetch-site')
   if (site && site !== 'same-origin' && site !== 'none') return true

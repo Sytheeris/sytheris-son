@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Fixed-window limiter. Postgres-backed when DATABASE_URL is set (per-deployment, shared across
  * instances), otherwise per-instance memory. No `server-only` marker so it can be imported anywhere.
  */

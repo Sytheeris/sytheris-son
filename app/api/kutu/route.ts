@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { MAX_FILES, MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, clearInbox, cleanCategory, listInbox, renameCategory, saveBytes, saveToInbox } from '@/lib/inbox'
 import { downloadPinMedia, resolvePin } from '@/lib/pinterest'
 import { getStaff } from '@/app/sy-core/actions'

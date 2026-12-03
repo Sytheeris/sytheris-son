@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { kvSet } from '@/lib/store'
 import { toVtt } from '@/lib/subtitles'
 import { getStaff } from '@/app/sy-core/actions'

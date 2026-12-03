@@ -1,4 +1,4 @@
-﻿import 'server-only'
+import 'server-only'
 import { Pool } from 'pg'
 import { promises as fs } from 'fs'
 import path from 'path'
