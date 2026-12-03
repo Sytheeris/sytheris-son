@@ -2,6 +2,7 @@
 import { MAX_FILES, MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, clearInbox, cleanCategory, listInbox, renameCategory, saveBytes, saveToInbox } from '@/lib/inbox'
 import { downloadPinMedia, resolvePin } from '@/lib/pinterest'
 import { getStaff } from '@/app/sy-core/actions'
+import { crossSite } from '@/lib/csrf'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -38,6 +39,7 @@ async function fromLinks(body: { links?: unknown; note?: unknown; category?: unk
 }
 
 export async function POST(request: Request) {
+  if (crossSite(request)) return NextResponse.json({ error: 'Capraz kaynak.' }, { status: 403, headers: NO_STORE })
   if (!(await getStaff())) return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401, headers: NO_STORE })
   if (request.headers.get('content-type')?.includes('application/json')) {
     const body = (await request.json().catch(() => ({}))) as { links?: unknown; note?: unknown; category?: unknown }
@@ -74,6 +76,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  if (crossSite(request)) return NextResponse.json({ error: 'Capraz kaynak.' }, { status: 403, headers: NO_STORE })
   if (!(await getStaff())) return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401, headers: NO_STORE })
   const body = (await request.json().catch(() => ({}))) as { from?: string; to?: string }
   if (!body.from || !body.to) return NextResponse.json({ error: 'Eksik bilgi.' }, { status: 400, headers: NO_STORE })
@@ -82,9 +85,11 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (crossSite(request)) return NextResponse.json({ error: 'Capraz kaynak.' }, { status: 403, headers: NO_STORE })
   if (!(await getStaff())) return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401, headers: NO_STORE })
   const category = new URL(request.url).searchParams.get('kategori') ?? undefined
   await clearInbox(category)
   return NextResponse.json({ ok: true }, { headers: NO_STORE })
 }
+
 

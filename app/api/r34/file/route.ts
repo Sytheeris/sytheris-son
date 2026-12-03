@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 const HOSTS = /^([a-z0-9-]+\.)*rule34\.[a-z]+$/
 
 export async function GET(req: NextRequest) {
-  const wait = rateLimit('r34file', clientIp(req.headers), 300, 60_000)
+  const wait = await rateLimit('r34file', clientIp(req.headers), 300, 60_000)
   if (wait) return tooMany(wait)
 
   const u = req.nextUrl.searchParams.get('u') || ''

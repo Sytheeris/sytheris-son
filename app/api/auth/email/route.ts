@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   const email = String(body.email ?? '').trim().toLowerCase()
   if (!EMAIL_RE.test(email) || email.length > 120) return NextResponse.json({ error: 'Geçerli bir e-posta gir.' }, { status: 400 })
   // A second budget keyed on the address itself, so rotating IPs can't brute-force one account.
-  const perEmail = rateLimit('auth-email', email, 12, 15 * 60_000)
+  const perEmail = await rateLimit('auth-email', email, 12, 15 * 60_000)
   if (perEmail) return NextResponse.json({ error: `Bu hesap için çok fazla deneme yapıldı. ${Math.ceil(perEmail / 60)} dakika sonra tekrar dene.` }, { status: 429, headers: { 'Retry-After': String(perEmail) } })
 
   try {

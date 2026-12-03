@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { clientIp, rateLimit, tooMany } from '@/lib/rate-limit'
+import { crossSite } from '@/lib/csrf'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
@@ -22,7 +23,8 @@ function sniff(b: Buffer): string | null {
 }
 
 export async function POST(req: Request) {
-  const wait = rateLimit('upload', clientIp(req.headers), 20, 10 * 60_000)
+  if (crossSite(req)) return NextResponse.json({ ok: false, error: 'Capraz kaynak.' }, { status: 403 })
+  const wait = await rateLimit('upload', clientIp(req.headers), 20, 10 * 60_000)
   if (wait) return tooMany(wait, 'Çok fazla yükleme. Biraz sonra tekrar dene.')
   if (Number(req.headers.get('content-length') ?? 0) > MAX + 64 * 1024) {
     return NextResponse.json({ ok: false, error: 'Dosya 2MB sınırını aşıyor' }, { status: 413 })

@@ -1,13 +1,15 @@
-import { NextResponse } from 'next/server'
+﻿import { NextResponse } from 'next/server'
 import { kvSet } from '@/lib/store'
 import { toVtt } from '@/lib/subtitles'
 import { getStaff } from '@/app/sy-core/actions'
+import { crossSite } from '@/lib/csrf'
 
 const MAX = 1024 * 1024
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/
 
 /** Staff-only: stores an uploaded .srt/.vtt for an episode. */
 export async function POST(req: Request) {
+  if (crossSite(req)) return NextResponse.json({ message: 'Capraz kaynak.' }, { status: 403 })
   if (!(await getStaff())) return NextResponse.json({ message: 'Yetkisiz işlem.' }, { status: 401 })
   try {
     const formData = await req.formData()
@@ -27,3 +29,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: 'Sunucu hatası.' }, { status: 500 })
   }
 }
+

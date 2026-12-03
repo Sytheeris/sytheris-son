@@ -3,7 +3,7 @@ import { logEvent } from '@/lib/site'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
 
 export async function POST(request: Request) {
-  if (rateLimit('client-log', clientIp(request.headers), 20, 60_000)) return NextResponse.json({ ok: false }, { status: 429 })
+  if (await rateLimit('client-log', clientIp(request.headers), 20, 60_000)) return NextResponse.json({ ok: false }, { status: 429 })
   if (Number(request.headers.get('content-length') ?? 0) > 16_000) return NextResponse.json({ ok: false }, { status: 413 })
 
   try {

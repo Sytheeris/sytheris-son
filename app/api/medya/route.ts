@@ -49,7 +49,7 @@ function rewritePlaylist(text: string, base: string, referer: string) {
 }
 
 async function relay(req: Request, method: 'GET' | 'HEAD') {
-  const wait = rateLimit('medya', clientIp(req.headers), 2400, 60_000)
+  const wait = await rateLimit('medya', clientIp(req.headers), 2400, 60_000)
   if (wait) return tooMany(wait)
 
   const signed = verifyMediaToken(new URL(req.url).searchParams.get('t'))

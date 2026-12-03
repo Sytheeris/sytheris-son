@@ -8,3 +8,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@next/*'
   - next
+overrides:
+  cross-spawn: ^7.1.0
+  ws: ^8.23.0

@@ -1,4 +1,5 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { Activity, AlertTriangle, ArrowUpRight, BarChart3, Cpu, Film, Flag, KeyRound, LayoutDashboard, LogOut, MessageSquare, Plug, Radar, ScrollText, Users, Wrench } from 'lucide-react'
 import { MediaHunter } from '@/components/admin/media-hunter'
@@ -73,6 +74,7 @@ export const maxDuration = 60
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const staff = await getStaff()
+  if (!staff) redirect('/kapi')
   const isAdmin = staff?.level === 'admin'
   const tabs = TABS.filter((t) => isAdmin || !t.adminOnly)
   const { tab: rawTab = 'genel' } = await searchParams
@@ -344,3 +346,4 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     </div>
   )
 }
+

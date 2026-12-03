@@ -104,7 +104,7 @@ async function ollamaStream(messages: Msg[]) {
 }
 
 export async function POST(request: Request) {
-  const wait = rateLimit('ai', clientIp(request.headers), 15, 60_000)
+  const wait = await rateLimit('ai', clientIp(request.headers), 15, 60_000)
   if (wait) return new Response('Çok fazla mesaj. Biraz bekleyip tekrar dene.', { status: 429, headers: { 'Retry-After': String(wait) } })
   const settings = await getSettings()
   if (!settings.aiEnabled) return new Response('Yapay zekâ asistanı yönetici tarafından kapatıldı.', { status: 503 })

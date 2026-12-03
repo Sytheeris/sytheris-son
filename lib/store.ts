@@ -1,4 +1,4 @@
-import 'server-only'
+﻿import 'server-only'
 import { Pool } from 'pg'
 import { promises as fs } from 'fs'
 import path from 'path'
@@ -29,6 +29,11 @@ function db() {
     allowExitOnIdle: true,
   })
   return gp.__syPool
+}
+
+export async function sql<T = Record<string, unknown>>(text: string, values: unknown[] = []) {
+  const r = await db().query(text, values)
+  return r.rows as T[]
 }
 
 async function ensureTable() {

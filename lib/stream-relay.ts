@@ -92,7 +92,7 @@ function typeFor(target: string, upstream: string | null): string {
 
 export async function handle(req: Request, method: 'GET' | 'HEAD'): Promise<Response> {
   // HLS fetches many small segments, so the budget is generous; it only stops bulk abuse of the relay.
-  const wait = rateLimit('stream-proxy', clientIp(req.headers), 1500, 60_000)
+  const wait = await rateLimit('stream-proxy', clientIp(req.headers), 1500, 60_000)
   if (wait) return tooMany(wait)
 
   const { searchParams } = new URL(req.url)
