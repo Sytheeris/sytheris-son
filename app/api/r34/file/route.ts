@@ -1,10 +1,16 @@
-import { NextRequest } from 'next/server'
+﻿import { NextRequest } from 'next/server'
 import { proxyUrl, UPSTREAM_HEADERS } from '@/lib/hanime/relay'
+import { clientIp, rateLimit, tooMany } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+const HOSTS = /^([a-z0-9-]+\.)*rule34\.[a-z]+$/
+
 export async function GET(req: NextRequest) {
+  const wait = rateLimit('r34file', clientIp(req.headers), 300, 60_000)
+  if (wait) return tooMany(wait)
+
   const u = req.nextUrl.searchParams.get('u') || ''
   let target = ''
   try {
@@ -12,9 +18,21 @@ export async function GET(req: NextRequest) {
   } catch {
     return new Response('u', { status: 400 })
   }
-  if (!/^https:\/\//.test(target) || !/rule34\.[a-z]+/.test(target)) return new Response('host', { status: 400 })
 
-  const up = await fetch(proxyUrl(target), { headers: { ...UPSTREAM_HEADERS, Accept: 'image/*,video/*,*/*' } })
+  let host = ''
+  try {
+    const parsed = new URL(target)
+    if (parsed.protocol !== 'https:') return new Response('proto', { status: 400 })
+    host = parsed.hostname.toLowerCase()
+  } catch {
+    return new Response('url', { status: 400 })
+  }
+  if (!HOSTS.test(host)) return new Response('host', { status: 400 })
+
+  const up = await fetch(proxyUrl(target), {
+    headers: { ...UPSTREAM_HEADERS, Accept: 'image/*,video/*,*/*' },
+    signal: AbortSignal.timeout(25_000),
+  })
   if (!up.ok) return new Response('upstream ' + up.status, { status: 502 })
 
   const headers: Record<string, string> = {
