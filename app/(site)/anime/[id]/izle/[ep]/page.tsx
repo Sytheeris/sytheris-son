@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowLeft, Captions, Play, Repeat } from 'lucide-react'
-import { DUB_PROVIDERS, SUB_PROVIDERS, aniEpisodes } from '@/lib/anime-source'
-import { AnimeEmbed } from '@/components/anime/anime-embed'
-import { AnimePlayer } from '@/components/tranimeizle/AnimePlayer'
+import { ArrowLeft, Captions, Play } from 'lucide-react'
+import { aniEpisodes } from '@/lib/anime-source'
+import { EpisodePlayer } from '@/components/player/episode-player'
 import { resolveEpisode } from '@/lib/tranimeizle/resolve'
 import { turkishTitles } from '@/lib/episode-titles'
 import { getAnimeMeta } from '@/lib/anilist'
@@ -89,7 +88,6 @@ export default async function WatchPage({ params, searchParams }: Props) {
 
   const source = byNumber.get(number)
   const tSlug = useResolved && resolved ? resolved.episodes.find((e) => e.number === number)?.slug ?? null : null
-  const numberBySlug = Object.fromEntries((resolved?.episodes ?? []).map((e) => [e.slug, e.number]))
   const subtitleSrc = source?.subtitleText || source?.subtitleUrl ? `/api/subtitle/${source!.id}` : null
   const hasMagnet = Boolean(source?.magnetUrl && source.magnetUrl.startsWith('magnet:'))
   const hasVideo = Boolean(source?.videoUrl && source.videoUrl.trim().length > 5)
@@ -101,25 +99,9 @@ export default async function WatchPage({ params, searchParams }: Props) {
           <Link href={`/anime/${animeId}`} className="flex w-fit items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground">
             <ArrowLeft className="size-4" /> {title}
           </Link>
-          {resolved ? (
-            <Link
-              href={forceFallback ? hrefFor(number) : `${hrefFor(number)}${suffix ? '&' : '?'}k=yedek`}
-              className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[11px] text-muted-foreground transition hover:border-primary/50 hover:text-foreground"
-            >
-              <Repeat className="size-3" />
-              {forceFallback ? 'Anizm kaynagina don' : 'Yedek oynaticiya gec'}
-            </Link>
-          ) : null}
         </div>
 
-        {useResolved && resolved ? (
-          <AnimePlayer
-            slug={resolved.episodes.find((e) => e.number === number)!.slug}
-            compact
-            episodeBase={`/anime/${animeId}/izle${suffix}`}
-            numberBySlug={numberBySlug}
-          />
-        ) : hasMagnet ? (
+        {hasMagnet ? (
           <TorrentPlayer magnetURI={source!.magnetUrl!} subtitleSrc={subtitleSrc} subtitleLang={source!.subtitleLang} />
         ) : hasVideo ? (
           <VideoPlayer
@@ -135,11 +117,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
             nextHref={next ? hrefFor(next.number) : null}
           />
         ) : (
-          <AnimeEmbed
-            title={title}
-            sub={SUB_PROVIDERS.map((p) => ({ id: p.id, label: p.label, url: p.build(animeId, current.number) }))}
-            dub={DUB_PROVIDERS.map((p) => ({ id: p.id, label: p.label, url: p.build(animeId, current.number) }))}
-          />
+          <EpisodePlayer />
         )}
 
         <div className="flex flex-col gap-2">

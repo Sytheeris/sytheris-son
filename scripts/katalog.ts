@@ -36,7 +36,7 @@ const pool = new Pool({
 
 const GQL = 'https://graphql.anilist.co'
 const PER = 50
-const PAUSE = 2300
+const PAUSE = 1400
 
 const QUERY = `query ($page: Int, $per: Int, $sort: [MediaSort]) {
   Page(page: $page, perPage: $per) {
@@ -154,38 +154,68 @@ async function write(m: Media) {
   return rows.length
 }
 
-async function main() {
-  await pool.query(
-    'CREATE TABLE IF NOT EXISTS sytheris_kv (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())',
-  )
+const SORTS = process.argv[3] === 'full' ? ['POPULARITY_DESC', 'SCORE_DESC', 'FAVOURITES_DESC'] : ['POPULARITY_DESC']
 
-  const [from, to, sort = 'POPULARITY_DESC'] = process.argv.slice(2)
-  const start = Number(from) || 1
-  const end = Number(to) || start
+async function main() {
+  const args = process.argv.slice(2)
   let anime = 0
   let episodes = 0
+  const seen = new Set<number>()
+
+  if (args[0] === 'all') {
+    const maxPages = Number(args[1]) || 400
+    for (const sort of SORTS) {
+      for (let p = 1; p <= maxPages; p++) {
+        const body = await page(p, sort)
+        const media = body?.data?.Page?.media ?? []
+        if (!media.length || body?.data?.Page?.pageInfo?.hasNextPage === false) break
+        for (const m of media) {
+          if (seen.has(m.id)) continue
+          seen.add(m.id)
+          const n = await write(m).catch((e) => {
+            console.log('hata', m.id, e.message)
+            return 0
+          })
+          if (n) {
+            anime++
+            episodes += n
+          }
+        }
+        console.log(sort, 'sayfa', p, '| toplam', anime, 'anime /', episodes, 'bolum')
+        await sleep(PAUSE)
+      }
+    }
+    console.log('bitti:', anime, 'anime', episodes, 'bolum')
+    await pool.end()
+    return
+  }
+
+  const [from, to, sort = 'POPULARITY_DESC'] = args
+  const start = Number(from) || 1
+  const end = Number(to) || start
 
   for (let p = start; p <= end; p++) {
     const body = await page(p, sort)
     const media = body?.data?.Page?.media ?? []
     if (!media.length) {
-      console.log(`sayfa ${p}: bos, duruyorum`)
+      console.log('sayfa ' + p + ': bos, duruyorum')
       break
     }
-
     for (const m of media) {
-      const n = await write(m).catch((e) => { console.log('hata', m.id, e.message); return 0 })
+      const n = await write(m).catch((e) => {
+        console.log('hata', m.id, e.message)
+        return 0
+      })
       if (n) {
         anime++
         episodes += n
       }
     }
-
-    console.log(`sayfa ${p}: ${media.length} baslik | toplam ${anime} anime / ${episodes} bolum`)
+    console.log('sayfa ' + p + ': ' + media.length + ' baslik | toplam ' + anime + ' anime / ' + episodes + ' bolum')
     await sleep(PAUSE)
   }
 
-  console.log(`bitti: ${anime} anime, ${episodes} bolum`)
+  console.log('bitti: ' + anime + ' anime, ' + episodes + ' bolum')
   await pool.end()
 }
 
