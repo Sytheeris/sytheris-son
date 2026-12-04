@@ -1,4 +1,4 @@
-import { BASE, H, UA, xhr } from './client'
+import { BASE, H, UA, session, xhr } from './client'
 import { kvGet, kvSet } from '../store'
 
 const norm = (s: string) =>
@@ -22,29 +22,78 @@ async function titlesOf(id: number) {
   return [...Object.values(m?.title ?? {}), ...(m?.synonyms ?? [])].filter(Boolean) as string[]
 }
 
-async function slugFor(id: number) {
+const SKIP = new Set([
+  'arama', 'girisyap', 'uyeol', 'yeniler', 'takvim', 'topluluk', 'magaza', 'profil',
+  'kategoriler', 'temalar', 'sss', 'hakkimizda', 'iletisimformu', 'ekibekatil',
+  'hizmet-sartlari', 'gizlilik-politikasi', 'watch-together', 'fansublar', 'v3', 'bolum',
+])
+
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ş/g, 's')
+    .replace(/ı/g, 'i')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+async function hrefsFor(q: string, log?: string[]) {
+  const s = await session()
+  const call = () =>
+    fetch(BASE + '/arama?q=' + encodeURIComponent(q), {
+      headers: {
+        ...H,
+        Accept: 'text/html,application/xhtml+xml',
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-TOKEN': s.csrf,
+        Referer: BASE + '/',
+        Cookie: s.cookie,
+      },
+      cache: 'no-store',
+    })
+
+  let res = await call()
+  log?.push('search:' + res.status)
+  if (!res.ok) {
+    await new Promise((r) => setTimeout(r, 1600))
+    res = await call()
+    log?.push('search2:' + res.status)
+  }
+  if (!res.ok) return [] as string[]
+  const html = await res.text()
+  const out: string[] = []
+  const re = /href="https:\/\/anizm\.net\/([a-z0-9-]{2,160})"/g
+  let m: RegExpExecArray | null
+  while ((m = re.exec(html))) if (!out.includes(m[1])) out.push(m[1])
+  return out
+}
+
+async function slugFor(id: number, log?: string[]) {
   const titles = await titlesOf(id)
+  log?.push('titles:' + titles.length)
   if (!titles.length) return null
 
-  let best: { slug: string; score: number } | null = null
-  for (const t of titles.slice(0, 4)) {
-    const q = norm(t)
-    if (q.length < 2) continue
-    const res = await fetch(BASE + '/arama?q=' + encodeURIComponent(q), { headers: H, cache: 'no-store' })
-    if (!res.ok) continue
-    const html = await res.text()
-    const re = /href="https:\/\/anizm\.net\/([a-z0-9-]{2,160})"[^>]*>([\s\S]{0,300}?)<\/(?:a|div)>/g
-    let m: RegExpExecArray | null
-    while ((m = re.exec(html))) {
-      const slug = m[1]
-      const hit = norm((m[2].match(/>([^<>]{3,160})</) || [])[1] ?? '')
-      if (!hit) continue
-      const score = hit === q ? 100 : hit.includes(q) || q.includes(hit) ? 60 + Math.min(hit.length, 40) : 0
-      if (score && (!best || score > best.score)) best = { slug, score }
+  const wanted = titles.slice(0, 4).map(slugify).filter((s) => s.length > 1)
+  if (!wanted.length) return null
+
+  const seen: string[] = []
+  for (const title of titles.slice(0, 4)) {
+    for (const h of await hrefsFor(title, log)) {
+      if (SKIP.has(h)) continue
+      if (!seen.includes(h)) seen.push(h)
+      if (wanted.includes(slugify(h))) return h
     }
-    if (best && best.score >= 100) break
   }
-  return best?.slug ?? null
+
+  for (const q of wanted) {
+    const hit = seen.find((h) => slugify(h).startsWith(q) || q.startsWith(slugify(h)))
+    if (hit) return hit
+  }
+
+  return null
 }
 
 async function episodeOf(slug: string, ep: number) {
@@ -92,7 +141,7 @@ export async function resolveSource(animeId: number, episode: number, bust = fal
     if (hit) return hit
   }
 
-  const slug = await slugFor(animeId)
+  const slug = await slugFor(animeId, log)
   log?.push('slug:' + slug)
   if (!slug) return null
 
@@ -115,8 +164,25 @@ export async function resolveSource(animeId: number, episode: number, bust = fal
   log?.push('video:' + video?.id)
   if (!video?.id) return null
 
-  const frame = (await xhr('/bolum/' + info.episodeId + '/video/' + video.id)) as { url?: string; player?: string }
+  const { csrf, cookie } = await session()
+  const vres = await fetch(BASE + '/bolum/' + info.episodeId + '/video/' + video.id, {
+    headers: {
+      ...H,
+      Accept: 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+      'X-CSRF-TOKEN': csrf,
+      Referer: BASE + '/' + epSlug,
+      Cookie: cookie,
+    },
+    cache: 'no-store',
+  })
+  if (!vres.ok) {
+    log?.push('video-http:' + vres.status)
+    return null
+  }
+  const frame = (await vres.json()) as { url?: string; player?: string }
   const player = frame.url || frame.player
+  log?.push('player:' + String(player).slice(0, 60))
   if (!player) return null
 
   const res = await fetch(player, {

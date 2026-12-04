@@ -13,6 +13,7 @@
     "dependencies": {
         "@base-ui/react": "^1.5.0",
         "@consumet/extensions": "^1.8.8",
+        "@discordjs/voice": "^0.19.2",
         "@react-three/drei": "^10.7.9",
         "@react-three/fiber": "^9.8.2",
         "@vercel/analytics": "1.6.1",
@@ -22,6 +23,7 @@
         "fflate": "^0.8.3",
         "hls.js": "^1.7.4",
         "jpeg-js": "^0.4.4",
+        "libsodium-wrappers": "^0.8.4",
         "lucide-react": "^1.68.0",
         "motion": "^14.9.1",
         "next": "16.4.6",
