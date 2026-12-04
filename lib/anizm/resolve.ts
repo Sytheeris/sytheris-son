@@ -86,28 +86,33 @@ function bestVideo(videos: { id?: number; name?: string; quality?: string }[]) {
   return [...videos].sort((a, b) => score(b) - score(a))[0] ?? null
 }
 
-export async function resolveSource(animeId: number, episode: number, bust = false): Promise<Resolved | null> {
+export async function resolveSource(animeId: number, episode: number, bust = false, log?: string[]): Promise<Resolved | null> {
   if (!bust) {
     const hit = await kvGet<Resolved>(key(animeId, episode))
     if (hit) return hit
   }
 
   const slug = await slugFor(animeId)
+  log?.push('slug:' + slug)
   if (!slug) return null
 
   const epSlug = await episodeOf(slug, episode)
+  log?.push('ep:' + epSlug)
   if (!epSlug) return null
 
   const info = await episodeIdOf(epSlug)
+  log?.push('info:' + (info?.episodeId ?? '-'))
   if (!info) return null
 
   const tr = info.translators[0]
   if (!tr) return null
 
   const vids = (await xhr('/bolum/' + info.episodeId + '/cevirmen/' + tr.id)) as { success?: boolean; videos?: { id?: number; name?: string; quality?: string }[] }
+  log?.push('videos:' + (vids.videos?.length ?? 0))
   if (!vids.success || !Array.isArray(vids.videos)) return null
 
   const video = bestVideo(vids.videos)
+  log?.push('video:' + video?.id)
   if (!video?.id) return null
 
   const frame = (await xhr('/bolum/' + info.episodeId + '/video/' + video.id)) as { url?: string; player?: string }
@@ -121,6 +126,7 @@ export async function resolveSource(animeId: number, episode: number, bust = fal
   })
   const loc = res.headers.get('location')
   const target = loc ? (loc.startsWith('http') ? loc : new URL(loc, player).toString()) : player
+  log?.push('target:' + target.slice(0, 80))
   if (!/^https:\/\//.test(target)) return null
 
   const out: Resolved = {

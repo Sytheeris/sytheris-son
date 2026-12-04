@@ -53,15 +53,17 @@ export default async function WatchPage({ params, searchParams }: Props) {
     titles.length ? await resolveEpisode('a' + animeId, titles, number, total).catch(() => null) : null
 
   const useResolved = !forceFallback && Boolean(resolved)
-  const trTitles = resolved ? await turkishTitles(animeId, Math.max(total, resolved.episodes.length)).catch(() => ({} as Record<number, string>)) : {}
   const byNumber = new Map(episodes.map((e) => [e.number, e]))
-  const list = resolved
-    ? resolved.episodes.map((e) => ({
-        number: e.number,
-        title: trTitles[e.number] || e.label,
-        thumb: byNumber.get(e.number)?.thumbnail ?? null,
-      }))
-    : episodes.map((e) => ({ number: e.number, title: trTitles[e.number] || e.title, thumb: e.thumbnail }))
+  const clean = (s: string) =>
+    s
+      .replace(/^Episode\s*\d+\s*[-–:]\s*/i, '')
+      .replace(/^\d+\.\s*B[oö]l[uü]m\s*[-–:]\s*/i, '')
+      .trim()
+
+  const list = episodes
+    .slice()
+    .sort((a, b) => a.number - b.number)
+    .map((e) => ({ number: e.number, title: clean(e.title) || e.number + '. bolum', thumb: e.thumbnail }))
 
   const index = list.findIndex((e) => e.number === number)
   const current = list[index]

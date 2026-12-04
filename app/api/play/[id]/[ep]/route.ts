@@ -5,6 +5,7 @@ import { kvGet } from '@/lib/store'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 const token = (url: string, ref: string) => Buffer.from(url + '\n' + ref).toString('base64url')
 
@@ -14,10 +15,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string; ep:
   const episode = Number(ep)
   const debug = new URL(req.url).searchParams.get('debug') === '1'
 
-  const src = await resolveSource(animeId, episode, debug)
-  if (!src) return NextResponse.json({ error: 'Kaynak bulunamadi' }, { status: 502 })
+  const log: string[] = []
+  const src = await resolveSource(animeId, episode, debug, log)
+  if (!src) return NextResponse.json({ error: 'Kaynak bulunamadi', log }, { status: 502 })
 
-  if (debug) return NextResponse.json(src)
+  if (debug) return NextResponse.json({ ...src, log })
 
   const sub = await kvGet<string>('sub:' + animeId + ':' + episode)
 
