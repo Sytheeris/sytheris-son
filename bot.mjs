@@ -90,7 +90,7 @@ async function write(id, from, to) {
       animeCover: cover,
       number: n,
       title: ep?.title?.trim() || `${n}. Bolum`,
-      videoUrl: `https://animeembed.com/embed/anilist/${m.id}/${n}?track=sub`,
+      videoUrl: ``,
       subtitleLang: 'tr',
       thumbnail: ep?.thumbnail ?? null,
       createdAt: stamp + n,

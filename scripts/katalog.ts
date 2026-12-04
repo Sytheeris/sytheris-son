@@ -133,7 +133,7 @@ async function write(m: Media) {
       animeCover: cover,
       number: n,
       title: ep?.title?.trim() || `${n}. Bolum`,
-      videoUrl: `https://animeembed.com/embed/anilist/${m.id}/${n}?track=sub`,
+      videoUrl: ``,
       subtitleLang: 'tr',
       thumbnail: ep?.thumbnail ?? null,
       createdAt: stamp + n,
